@@ -262,7 +262,7 @@
         <main id="viewport" class="relative flex-1 min-h-0 overflow-auto cursor-grab active:cursor-grabbing" style="-webkit-overflow-scrolling: touch;">
             <!-- Scaled Sizer so scrollbars match visible diagram bounds -->
             <div id="canvasSizer" class="relative overflow-visible">
-                <div id="canvasWrapper" style="transform-origin: top left;" class="relative min-w-max min-h-max p-12 flex items-center justify-center">
+                <div id="canvasWrapper" style="transform-origin: top left;" class="relative w-max min-w-max min-h-max p-12 flex items-center justify-center">
                     <svg id="connectorsSvg" class="absolute inset-0 pointer-events-none z-0"></svg>
                     <svg id="labelsSvg" class="absolute inset-0 pointer-events-none z-20"></svg>
                     <div id="treeContainer" class="relative z-10 flex items-center gap-32"></div>
@@ -1055,22 +1055,40 @@
                 });
             }
 
+            // Unscaled card box relative to #canvasWrapper (immune to CSS transform/zoom/viewport size)
+            function getCardBox(el, wrapper) {
+                let x = 0;
+                let y = 0;
+                let cur = el;
+                while (cur && cur !== wrapper) {
+                    x += cur.offsetLeft;
+                    y += cur.offsetTop;
+                    cur = cur.offsetParent;
+                }
+                const id = el.getAttribute('data-node-id');
+                const off = (id && nodeOffsets[id]) ? nodeOffsets[id] : { x: 0, y: 0 };
+                const left = x + off.x;
+                const top = y + off.y;
+                const width = el.offsetWidth;
+                const height = el.offsetHeight;
+                return { left, top, right: left + width, bottom: top + height, width, height };
+            }
+
             // Compute bounding box of visible nodes & scale canvasSizer cleanly
             function syncSizer() {
                 const sizer = document.getElementById('canvasSizer');
                 const wrapper = document.getElementById('canvasWrapper');
                 if (!sizer || !wrapper) return;
 
-                const wRect = wrapper.getBoundingClientRect();
                 const scale = currentZoom || 1;
                 let maxCardRight = wrapper.offsetWidth;
                 let maxCardBottom = wrapper.offsetHeight;
 
                 document.querySelectorAll('.node-card').forEach((card) => {
                     if (card.classList.contains('invisible')) return;
-                    const r = card.getBoundingClientRect();
-                    const right = (r.right - wRect.left) / scale + 48;
-                    const bottom = (r.bottom - wRect.top) / scale + 48;
+                    const r = getCardBox(card, wrapper);
+                    const right = r.right + 48;
+                    const bottom = r.bottom + 48;
                     if (right > maxCardRight) maxCardRight = right;
                     if (bottom > maxCardBottom) maxCardBottom = bottom;
                 });
@@ -1094,17 +1112,15 @@
                 labelsSvg.style.width = '0px';
                 labelsSvg.style.height = '0px';
 
-                const wRect = wrapper.getBoundingClientRect();
-                const scale = currentZoom || 1;
                 const NS = 'http://www.w3.org/2000/svg';
 
                 let maxW = 0;
                 let maxH = 0;
                 document.querySelectorAll('.node-card').forEach((card) => {
                     if (card.classList.contains('invisible')) return;
-                    const r = card.getBoundingClientRect();
-                    const right = (r.right - wRect.left) / scale + 48;
-                    const bottom = (r.bottom - wRect.top) / scale + 48;
+                    const r = getCardBox(card, wrapper);
+                    const right = r.right + 48;
+                    const bottom = r.bottom + 48;
                     if (right > maxW) maxW = right;
                     if (bottom > maxH) maxH = bottom;
                 });
@@ -1152,17 +1168,17 @@
                     if (!cEl || !p0El || !p1El) return;
                     if (cEl.classList.contains('invisible') || p0El.classList.contains('invisible') || p1El.classList.contains('invisible')) return;
 
-                    const cR = cEl.getBoundingClientRect();
-                    const tx = (cR.left - wRect.left) / scale;
-                    const ty = (cR.top + cR.height / 2 - wRect.top) / scale;
+                    const cR = getCardBox(cEl, wrapper);
+                    const tx = cR.left;
+                    const ty = cR.top + cR.height / 2;
 
                     const isActive = childNode._isNeeded !== false && childNode._calc && childNode._calc.action === 'BUILD';
                     const isCB = document.documentElement.classList.contains('cb-mode'); const strokeColor = isActive ? (isCB ? '#0072B2' : '#10b981') : '#64748b';
                     const strokeWidth = isActive ? '2.5' : '1.8';
 
-                    const p0R = p0El.getBoundingClientRect();
-                    const p1R = p1El.getBoundingClientRect();
-                    const maxParentRight = Math.max((p0R.right - wRect.left) / scale, (p1R.right - wRect.left) / scale);
+                    const p0R = getCardBox(p0El, wrapper);
+                    const p1R = getCardBox(p1El, wrapper);
+                    const maxParentRight = Math.max(p0R.right, p1R.right);
                     const rawGap = tx - maxParentRight;
                     const mergeX = rawGap > 40 ? tx - Math.min(54, Math.max(38, rawGap * 0.35)) : tx - 36;
 
@@ -1180,9 +1196,9 @@
 
                     childNode.parents.forEach((p, idx) => {
                         const pEl = idx === 0 ? p0El : p1El;
-                        const pR = pEl.getBoundingClientRect();
-                        const sx = (pR.right - wRect.left) / scale;
-                        const sy = (pR.top + pR.height / 2 - wRect.top) / scale;
+                        const pR = getCardBox(pEl, wrapper);
+                        const sx = pR.right;
+                        const sy = pR.top + pR.height / 2;
                         const distX = mergeX - sx;
                         const curvePull = distX >= 0
                             ? Math.max(36, distX * 0.5)
