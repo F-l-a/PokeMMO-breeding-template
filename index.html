@@ -14,9 +14,9 @@
     <meta property="og:description" content="Interactive PokeMMO breeding tree and cost optimizer by FlaProGmr">
     <meta property="og:site_name" content="PokeMMO Breeding Template">
     <!-- Replace with your hosted absolute URL once deployed -->
-    <meta property="og:url" content="https://f-l-a.github.io/Pokemmo-breeding-template/">
+    <meta property="og:url" content="https://f-l-a.github.io/PokeMMO-breeding-template/">
     <!-- Optional: add a 1200x630 PNG in the repo and uncomment og:image below -->
-    <!-- <meta property="og:image" content="https://f-l-a.github.io/Pokemmo-breeding-template/preview.png"> -->
+    <!-- <meta property="og:image" content="https://f-l-a.github.io/PokeMMO-breeding-template/preview.png"> -->
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image">
@@ -220,7 +220,7 @@
             <!-- Return button shown only in Quick 4-7 view -->
             <div id="quickReturnWrap" class="hidden items-center shrink-0">
                 <button id="btnToggleQuick" type="button" class="h-8 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-xs font-bold border border-emerald-500/40 transition whitespace-nowrap">
-                    Tree View
+                    Return to Tree View
                 </button>
             </div>
         </div>
@@ -274,7 +274,7 @@
                 <section class="rounded-2xl border border-slate-700 bg-[#151e31]/95 shadow-lg p-4 sm:p-5 flex flex-col gap-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-base font-bold text-white">Quick 4–7 Stats Estimator</h2>
+                            <h2 class="text-base font-bold text-white">Quick 4-7 Stats Estimator</h2>
                             <p class="text-xs text-slate-400">Select 4 to 7 stats, enter average base prices (in <strong>k</strong>), and optionally override intermediate blocks with GTL <strong>BUY</strong> prices (0 is valid).</p>
                         </div>
                         <div id="quickGoalBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -296,14 +296,14 @@
                             </div>
                         </label>
                         <label class="flex flex-col gap-1">
-                            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">1x31 Egg (M/F)</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">1x31 Egg group (M/F)</span>
                             <div class="relative">
                                 <input id="qpEgg" type="number" min="0" step="0.5" class="price-input w-full rounded-lg px-2.5 py-1.5 text-xs font-bold pr-6 focus:outline-none focus:ring-2 focus:ring-amber-400" />
                                 <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">k</span>
                             </div>
                         </label>
                         <label class="flex flex-col gap-1">
-                            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Ditto 31</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">1x31 Ditto</span>
                             <div class="relative">
                                 <input id="qpDitto" type="number" min="0" step="0.5" class="price-input w-full rounded-lg px-2.5 py-1.5 text-xs font-bold pr-6 focus:outline-none focus:ring-2 focus:ring-blue-400" />
                                 <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">k</span>
@@ -393,7 +393,7 @@
                     <span class="font-semibold text-white">Top-right "?" button has the nomenclature.</span>
                 </li>
                 <li value="1" class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3">
-                    <span class="font-semibold text-white">Press New.</span>
+                    <span class="font-semibold text-white">Press the "New" button.</span>
                 </li>
                 <li value="2" class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3">
                     <span class="font-semibold text-white">Enter the corresponding prices from the GTL.</span>
