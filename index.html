@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokeMMO Breeding Template</title>
+    <meta name="description" content="Interactive PokeMMO breeding tree and cost optimizer by FlaProGmr">
+    <meta name="author" content="FlaProGmr">
+    <meta name="theme-color" content="#10b981">
+
+    <!-- Open Graph / Discord / Social Previews -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="PokeMMO Breeding Template">
+    <meta property="og:description" content="Interactive PokeMMO breeding tree and cost optimizer by FlaProGmr">
+    <meta property="og:site_name" content="PokeMMO Breeding Template">
+    <!-- Replace with your hosted absolute URL once deployed -->
+    <meta property="og:url" content="https://f-l-a.github.io/Pokemmo-breeding-template/">
+    <!-- Optional: add a 1200x630 PNG in the repo and uncomment og:image below -->
+    <!-- <meta property="og:image" content="https://f-l-a.github.io/Pokemmo-breeding-template/preview.png"> -->
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PokeMMO Breeding Template">
+    <meta name="twitter:description" content="Interactive PokeMMO breeding tree and cost optimizer by FlaProGmr">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- 5. THEME & ACCESSIBILITY MODAL -->
+    <div id="themeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+        <div id="themeModalCard" class="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#151e31] shadow-2xl p-5 flex flex-col gap-4 text-slate-200">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
+                <h2 id="themeModalTitle" class="text-base font-extrabold text-white">Colorblind &amp; Accessibility</h2>
+                <button id="btnCloseThemeX" type="button" aria-label="Close theme settings" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center transition">×</button>
+            </div>
+
+            <div class="flex flex-col gap-3 text-xs">
+
+                <section class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3 flex flex-col gap-2">
+                    <h3 class="font-bold text-sky-300 uppercase tracking-wide text-[11px]">Colorblind Mode</h3>
+                    <p class="text-[11px] text-slate-400">Switches status colors to a high-contrast <strong class="text-sky-300">Blue / Orange</strong> palette.</p>
+                    <label class="flex items-center justify-between gap-2 cursor-pointer pt-1">
+                        <span class="font-semibold">Enable Colorblind Mode</span>
+                        <input id="toggleColorblind" type="checkbox" class="w-4 h-4 accent-amber-400 cursor-pointer" />
+                    </label>
+                </section>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-700/80">
+                <button id="btnCloseTheme" type="button" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Dark-navy grid background */
+        .graph-bg-dark {
+            background-color: #0f172a;
+            background-image:
+                linear-gradient(to right, #1e293b 1px, transparent 1px),
+                linear-gradient(to bottom, #1e293b 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Node card styling */
+        .node-card {
+            border-radius: 16px;
+            border-width: 2px;
+            background-color: #151e31;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+            transition: box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+        .node-header {
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+        .node-header:active {
+            cursor: grabbing;
+        }
+        .node-buy {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.28), 0 12px 28px rgba(0, 0, 0, 0.4);
+        }
+        .node-build {
+            border-color: #10b981;
+            box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28), 0 12px 28px rgba(0, 0, 0, 0.4);
+        }
+        .node-dimmed {
+            opacity: 0.4;
+            border-color: #475569;
+        }
+        .node-card:focus-within,
+        .node-dimmed:focus-within {
+            opacity: 1 !important;
+            border-color: #facc15 !important;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35), 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+            z-index: 40;
+        }
+        .price-box {
+            background-color: #0f1626;
+            border: 1px solid #334155;
+        }
+        .price-input {
+            background-color: #151e31;
+            border: 1px solid #475569;
+            color: #f8fafc;
+        }
+        .combo-circle {
+            border: 2px solid #ef4444 !important;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.55), 0 0 0 2px rgba(239, 68, 68, 0.2);
+            border-radius: 9999px;
+            padding: 3px 6px 4px 6px;
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+        /* Subtle scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+        /* Theme button high-visibility color (accessible in all CVD types & light/dark) */
+        .btn-theme-palette {
+            background-color: #facc15;
+            color: #0f172a;
+            border: 2px solid #0f172a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+        .btn-theme-palette:hover {
+            background-color: #fde047;
+        }
+
+        /* Colorblind-friendly palette (Okabe-Ito Blue / Orange) */
+        html.cb-mode .node-build {
+            border-color: #0072B2 !important;
+            box-shadow: 0 0 0 1px rgba(0, 114, 178, 0.35), 0 12px 28px rgba(0, 0, 0, 0.35) !important;
+        }
+        html.cb-mode .node-buy {
+            border-color: #E69F00 !important;
+            box-shadow: 0 0 0 1px rgba(230, 159, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.35) !important;
+        }
+        html.cb-mode .combo-circle {
+            border: 2px solid #D55E00 !important;
+            box-shadow: 0 0 8px rgba(213, 94, 0, 0.55), 0 0 0 2px rgba(213, 94, 0, 0.25) !important;
+            background-color: rgba(213, 94, 0, 0.12) !important;
+        }
+    </style>
+</head>
+<body class="graph-bg-dark text-slate-100 h-dvh flex flex-col overflow-hidden">
+
+    <!-- 1. COMPACT SINGLE-ROW RESPONSIVE HEADER -->
+    <header class="shrink-0 z-30 bg-[#0f172a]/95 border-b border-slate-700/80 px-2.5 sm:px-4 py-2 backdrop-blur-md">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Pill 1: Stat Selector Bar -->
+            <div id="stat-selector-bar" class="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-[#0b1220]/90 border border-slate-700 rounded-xl px-1.5 py-1"></div>
+
+            <!-- Pill 2: Cost Settings Strip -->
+            <div id="costSettingsStrip" class="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-[#0b1220]/90 border border-slate-700 rounded-xl px-1.5 py-1">
+                <!-- Female breed cost -->
+                <label class="flex items-center h-6 sm:h-8 gap-1 bg-[#151e31] border border-slate-700 rounded-lg px-1.5 sm:px-2 shrink-0">
+                    <span class="text-[10px] sm:text-[11px] font-semibold text-amber-300 whitespace-nowrap"><span class="hidden lg:inline">Target Specie </span>Female<span class="hidden lg:inline"> Egg</span></span>
+                    <input id="costTargetGender" type="number" min="0" step="0.5" value="5" class="price-input h-4 sm:h-5 w-7 lg:w-11 text-center text-[10px] sm:text-xs font-bold rounded px-0.5 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                    <span class="text-[9px] sm:text-[10px] text-slate-400 font-bold">k</span>
+                </label>
+
+                <!-- Brace toggle (¥ / BP) -->
+                <div class="flex items-center h-6 sm:h-8 gap-1 bg-[#151e31] border border-slate-700 rounded-lg px-1.5 sm:px-2 shrink-0">
+                    <span class="text-[10px] sm:text-[11px] font-semibold text-slate-200 whitespace-nowrap">Brace</span>
+                    <div class="inline-flex h-4 sm:h-5 rounded-md overflow-hidden border border-slate-600 bg-[#0b1220]">
+                        <button id="btnBraceYen" type="button" title="Pay 10k yen per Brace"
+                            class="px-1.5 sm:px-2 h-full flex items-center text-[10px] sm:text-[11px] font-bold transition bg-rose-500/25 text-rose-300 whitespace-nowrap">
+                            ¥<span class="hidden lg:inline">&nbsp;(10k)</span>
+                        </button>
+                        <button id="btnBraceBp" type="button" title="Pay 750 BP per Brace (0k yen)"
+                            class="px-1.5 sm:px-2 h-full flex items-center text-[10px] sm:text-[11px] font-bold border-l border-slate-600 transition text-slate-400 hover:text-slate-200 whitespace-nowrap">
+                            BP<span class="hidden lg:inline">&nbsp;(750 BP)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Everstone cost -->
+                <label class="flex items-center h-6 sm:h-8 gap-1 bg-[#151e31] border border-slate-700 rounded-lg px-1.5 sm:px-2 shrink-0">
+                    <span class="text-[10px] sm:text-[11px] font-semibold text-rose-300 whitespace-nowrap"><span class="hidden lg:inline">Ever</span>Stone</span>
+                    <input id="costEverstone" type="number" min="0" step="0.5" value="5" class="price-input h-4 sm:h-5 w-6 lg:w-10 text-center text-[10px] sm:text-xs font-bold rounded px-0.5 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+                    <span class="text-[9px] sm:text-[10px] text-slate-400 font-bold">k</span>
+                </label>
+
+                <!-- Help modal trigger matching amber '+' style -->
+                <button id="btnOpenHelp" type="button" title="Breeding & GTL Guide"
+                    class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-sm font-bold flex items-center justify-center leading-none transition shrink-0">
+                    ?
+                </button>
+            </div>
+
+            <!-- Return button shown only in Quick 4-7 view -->
+            <div id="quickReturnWrap" class="hidden items-center shrink-0">
+                <button id="btnToggleQuick" type="button" class="h-8 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-xs font-bold border border-emerald-500/40 transition whitespace-nowrap">
+                    Tree View
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. MIDDLE VIEWPORT WRAPPER (keeps floating controls strictly inside canvas area) -->
+    <div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+        <!-- Floating Reset / New Controls (Top-Right inside canvas) -->
+        <div id="canvasActionControls" class="absolute top-3 right-3 z-30 flex items-center gap-1.5 bg-[#151e31]/95 backdrop-blur-md border border-slate-700 rounded-xl p-1 shadow-xl">
+            <button id="btnReset" type="button" title="Reset card positions and fit view" class="px-2.5 sm:px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold border border-slate-600 transition">
+                Reset
+            </button>
+            <button id="btnNewBlank" type="button" title="Clear all prices and nicknames" class="px-2.5 sm:px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold border border-emerald-500 transition">
+                New
+            </button>
+        </div>
+
+        <!-- Floating Theme + Zoom Controls (Bottom-Right inside canvas) -->
+        <div id="themeZoomWrap" class="absolute bottom-3 right-3 z-30 flex items-center gap-2">
+            <button id="btnOpenHowTo" type="button" title="How to use the planner"
+                class="h-9 px-3 rounded-xl bg-[#151e31]/95 hover:bg-slate-700 text-amber-300 text-xs font-extrabold border border-slate-700 shadow-xl transition whitespace-nowrap shrink-0">
+                HOW TO
+            </button>
+            <button id="btnOpenTheme" type="button" title="Theme & Colorblind Settings" aria-label="Open theme settings"
+                class="btn-theme-palette w-9 h-9 rounded-xl flex items-center justify-center transition shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.2-.64-1.67a.97.97 0 0 1-.26-.65c0-.55.45-1 1-1H16c3.31 0 6-2.69 6-6 0-4.96-4.49-8.18-10-8.18zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 8 6.5 8 8 8.67 8 9.5 7.33 11 6.5 11zm3-4C8.67 7 8 6.33 8 5.5S8.67 4 9.5 4s1.5.67 1.5 1.5S10.33 7 9.5 7zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 4 14.5 4s1.5.67 1.5 1.5S15.33 7 14.5 7zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 8 17.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                </svg>
+            </button>
+            <div id="treeZoomControls" class="flex items-center gap-1 bg-[#151e31]/95 backdrop-blur-md border border-slate-700 rounded-xl p-1 shadow-xl">
+                <button id="btnZoomOut" type="button" title="Zoom out" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center transition">−</button>
+                <span id="zoomLabel" class="text-xs font-semibold w-11 text-center text-slate-200 select-none">100%</span>
+                <button id="btnZoomIn" type="button" title="Zoom in" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center transition">+</button>
+                <button id="btnZoomFit" type="button" title="Fit to screen" class="px-2.5 h-7 rounded-lg hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Fit</button>
+            </div>
+        </div>
+
+        <!-- Scrollable Main Viewport -->
+        <main id="viewport" class="relative flex-1 min-h-0 overflow-auto cursor-grab active:cursor-grabbing" style="-webkit-overflow-scrolling: touch;">
+            <!-- Scaled Sizer so scrollbars match visible diagram bounds -->
+            <div id="canvasSizer" class="relative overflow-visible">
+                <div id="canvasWrapper" style="transform-origin: top left;" class="relative min-w-max min-h-max p-12 flex items-center justify-center">
+                    <svg id="connectorsSvg" class="absolute inset-0 pointer-events-none z-0"></svg>
+                    <svg id="labelsSvg" class="absolute inset-0 pointer-events-none z-20"></svg>
+                    <div id="treeContainer" class="relative z-10 flex items-center gap-32"></div>
+                </div>
+            </div>
+
+            <!-- Quick 4-7 Stats Estimator View -->
+            <div id="quickView" class="hidden w-full max-w-6xl mx-auto p-4 sm:p-6 flex flex-col gap-5 cursor-default">
+                <section class="rounded-2xl border border-slate-700 bg-[#151e31]/95 shadow-lg p-4 sm:p-5 flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white">Quick 4–7 Stats Estimator</h2>
+                            <p class="text-xs text-slate-400">Select 4 to 7 stats, enter average base prices (in <strong>k</strong>), and optionally override intermediate blocks with GTL <strong>BUY</strong> prices (0 is valid).</p>
+                        </div>
+                        <div id="quickGoalBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            GOAL: 5x31 + NAT
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Active Stats:</span>
+                        <div id="quickStatChips" class="flex flex-wrap items-center gap-2"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-700/70">
+                        <label class="flex flex-col gap-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-400">1x31 Target Specie (M/F)</span>
+                            <div class="relative">
+                                <input id="qpTarget" type="number" min="0" step="0.5" class="price-input w-full rounded-lg px-2.5 py-1.5 text-xs font-bold pr-6 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">k</span>
+                            </div>
+                        </label>
+                        <label class="flex flex-col gap-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">1x31 Egg (M/F)</span>
+                            <div class="relative">
+                                <input id="qpEgg" type="number" min="0" step="0.5" class="price-input w-full rounded-lg px-2.5 py-1.5 text-xs font-bold pr-6 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">k</span>
+                            </div>
+                        </label>
+                        <label class="flex flex-col gap-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Ditto 31</span>
+                            <div class="relative">
+                                <input id="qpDitto" type="number" min="0" step="0.5" class="price-input w-full rounded-lg px-2.5 py-1.5 text-xs font-bold pr-6 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+                                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">k</span>
+                            </div>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-slate-700 bg-[#151e31]/95 shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#0f1626] border-b border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3 px-4">Tier</th>
+                                    <th class="py-3 px-4 text-right">Calculated BUILD</th>
+                                    <th class="py-3 px-4 text-center">Market BUY (optional)</th>
+                                    <th class="py-3 px-4 text-right">Savings</th>
+                                    <th class="py-3 px-4 text-center">Recommended</th>
+                                    <th class="py-3 px-4 text-right">BP Used</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quickTableBody" class="divide-y divide-slate-700/70 text-xs"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="quickSummaryCard" class="rounded-2xl border-2 border-emerald-500/60 bg-[#151e31]/95 shadow-lg p-4 sm:p-5 flex flex-col gap-3"></section>
+            </div>
+        </main>
+    </div>
+
+    <!-- 3. FOOTER -->
+    <footer class="shrink-0 relative z-30 mt-auto bg-[#0f172a]/95 border-t border-slate-700/70 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div>Drag card headers to move • Drag background to pan • <strong class="text-slate-200">Ctrl + wheel</strong> to zoom</div>
+        <div id="footerSummary" class="font-semibold text-slate-300">Breeding Template by <span class="text-amber-300">FlaProGmr</span></div>
+    </footer>
+
+    <!-- 4. ENGLISH HELP MODAL -->
+    <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+        <div id="helpModalCard" class="w-full max-w-xl max-h-[85dvh] overflow-y-auto rounded-2xl border border-slate-700 bg-[#151e31] shadow-2xl p-5 flex flex-col gap-4 text-slate-200">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
+                <h2 id="helpModalTitle" class="text-base font-extrabold text-white">Breeding &amp; GTL Guide</h2>
+                <button id="btnCloseHelpX" type="button" aria-label="Close guide" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center transition">×</button>
+            </div>
+
+            <div class="flex flex-col gap-3 text-xs leading-relaxed">
+                <section class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3 flex flex-col gap-1.5">
+                    <h3 class="font-bold text-amber-300 uppercase tracking-wide text-[11px]">Breeding Costs</h3>
+                    <p><strong class="text-white">Female</strong>: Cost to pick the target gender on breeds (default <code class="text-amber-300">5k</code>). If paired with a Ditto, the target gender fee is waived (0k).</p>
+                    <p><strong class="text-white">Brace</strong>: Item used to pass down an IV (31) during breeding. Can be paid in <strong class="text-rose-300">¥ (10k)</strong> or <strong class="text-emerald-300">BP (750 BP)</strong>. BP are considered worthless to simplify the calculation, even tho <a href="https://c4vv.github.io/BattlePointsItemValue/" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline hover:text-sky-300">they are not</a> (for reference, Braces have a conversion rate of ~13.3 BP/¥k, i.e., 750 BP / 10,000¥ ≈ 0.075 BP/¥ or 13.3 ¥/BP).</p>
+                    <p><strong class="text-white">Everstone</strong>: Item used to pass down Nature from the parent holding it (default <code class="text-rose-300">5k</code>).</p>
+                </section>
+
+                <section class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3 flex flex-col gap-1.5">
+                    <h3 class="font-bold text-sky-300 uppercase tracking-wide text-[11px]">GTL Pricing</h3>
+                    <p>Enter prices in thousands (<strong class="text-white">k</strong>, e.g. <code class="text-slate-100">12</code> = 12,000¥).</p>
+                    <p>Leave a field <strong class="text-slate-300">blank (<code class="text-slate-400">-</code>)</strong> to ignore an option, or enter <strong class="text-emerald-300">0</strong> if it is free or already owned.</p>
+                </section>
+
+                <section class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3 flex flex-col gap-1.5">
+                    <h3 class="font-bold text-emerald-300 uppercase tracking-wide text-[11px]">Card Slot Definitions</h3>
+                    <p><strong class="text-emerald-400">Target Specie (Male / Female)</strong>: Male or female pokemon of the desired species.</p>
+                    <p><strong class="text-amber-300">Egg (Egg_M / Egg_F)</strong>: Male or female breeder from a compatible egg group.</p>
+                    <p><strong class="text-blue-300">Ditto (Ditto)</strong>: Wildcard that can always breed with other pokemon.</p>
+                    <p><strong class="text-amber-300">(IV1 / IV2)</strong>: Means <strong class="text-white">IV1 or IV2</strong> (a breeder with either IV1 or IV2).</p>
+                </section>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/80">
+                <button id="btnLoadExample" type="button" class="px-4 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 text-xs font-bold transition">Load Example</button>
+                <button id="btnCloseHelp" type="button" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 4b. HOW TO MODAL -->
+    <div id="howToModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="howToModalTitle">
+        <div id="howToModalCard" class="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-2xl border border-slate-700 bg-[#151e31] shadow-2xl p-5 flex flex-col gap-4 text-slate-200">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
+                <h2 id="howToModalTitle" class="text-base font-extrabold text-white">How To Use</h2>
+                <button id="btnCloseHowToX" type="button" aria-label="Close How To guide" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center transition">×</button>
+            </div>
+
+            <ol class="flex flex-col gap-2.5 text-xs leading-relaxed list-decimal list-inside">
+                <li value="0" class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3">
+                    <span class="font-semibold text-white">Top-right "?" button has the nomenclature.</span>
+                </li>
+                <li value="1" class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3">
+                    <span class="font-semibold text-white">Press New.</span>
+                </li>
+                <li value="2" class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3">
+                    <span class="font-semibold text-white">Enter the corresponding prices from the GTL.</span>
+                </li>
+                <li value="3" class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3">
+                    <span class="font-semibold text-white">Press Expand / Breed and repeat the steps for the parents.</span>
+                </li>
+                <li value="4" class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3">
+                    <span class="font-semibold text-white">For each Pokémon, the tool tells you whether to buy or breed. Check the box when done.</span>
+                </li>
+            </ol>
+
+            <div class="flex justify-end pt-2 border-t border-slate-700/80">
+                <button id="btnCloseHowTo" type="button" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const ALL_STAT_OPTIONS = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE', 'NAT'];
+            const BRACE_BP_COST = 750;
+
+            let currentZoom = 1;
+            let activeStats = ['ATK', 'SPE', 'NAT'];
+            let nodeOffsets = {};
+            const nodeNicknames = {};
+            let isQuickMode = false;
+
+            const costSettings = {
+                targetGender: 5,
+                braceBP: false,
+                everstone: 5
+            };
+
+            function clearNicknames() {
+                Object.keys(nodeNicknames).forEach((k) => {
+                    delete nodeNicknames[k];
+                });
+            }
+
+            function getBraceCost() {
+                return costSettings.braceBP ? 0 : 10;
+            }
+            function getToolCost(tool) {
+                if (tool === 'brace') return getBraceCost();
+                if (tool === 'everstone') return costSettings.everstone;
+                return 0;
+            }
+            function getToolShortName(tool) {
+                if (tool === 'brace') return 'Brace';
+                if (tool === 'everstone') return 'Stone';
+                return '';
+            }
+            function fmtK(val) {
+                if (val === null || val === undefined || isNaN(val) || !isFinite(val)) return '—';
+                return Number.isInteger(val) ? `${val}k` : `${Number(val.toFixed(1))}k`;
+            }
+            function fmtBP(val) {
+                return `${Number(val || 0).toLocaleString('en-US')} BP`;
+            }
+            function isValidPrice(val) {
+                return val !== null && val !== undefined && val !== '' && !isNaN(Number(val)) && Number(val) >= 0;
+            }
+
+            // Tree Builders (1, 2, or 3 stats)
+            function createDefault1StatTree() {
+                const s1 = activeStats[0] || 'ATK';
+                return {
+                    id: 'goal', role: 'goal1', isGoal: true, isTargetLine: true, requireTarget: true,
+                    gtlM: null, gtlF: null, tool: s1 === 'NAT' ? 'everstone' : 'brace',
+                    expanded: false, checked: false, parents: []
+                };
+            }
+
+            function createDefault2StatTree() {
+                const s1 = activeStats[0] || 'ATK';
+                const s2 = activeStats[1] || 'SPE';
+                return {
+                    id: 'goal', role: 'goal2', isGoal: true, isTargetLine: true, requireTarget: true,
+                    gtlM: null, gtlF: null, tool: 'none', expanded: false, checked: false,
+                    parents: [
+                        { id: 'p_s1', role: 's1_base', isGoal: false, is1StatTarget: true, gtlM: null, gtlF: null, gtlD: null, gtlEggM: null, tool: s1 === 'NAT' ? 'everstone' : 'brace', expanded: false, checked: false, parents: [] },
+                        { id: 'p_s2', role: 's2_base', isGoal: false, is1StatTarget: true, gtlM: null, gtlF: null, gtlD: null, gtlEggM: null, tool: s2 === 'NAT' ? 'everstone' : 'brace', expanded: false, checked: false, parents: [] }
+                    ]
+                };
+            }
+
+            function createDefault3StatTree() {
+                const s3 = activeStats[2] || 'NAT';
+                const s3Tool = s3 === 'NAT' ? 'everstone' : 'brace';
+                return {
+                    id: 'goal', role: 'goal3', isGoal: true, isTargetLine: true, requireTarget: true,
+                    gtlM: null, gtlF: null, tool: 'none', expanded: false, checked: false,
+                    parents: [
+                        {
+                            id: 'p_target', role: 'target2', isGoal: false, isTargetLine: true, requireTarget: true,
+                            gtlM: null, gtlF: null, tool: 'brace', expanded: false, checked: false,
+                            parents: [
+                                { id: 'p_s1', role: 's1_target_egg', isGoal: false, is1StatTarget: true, gtlM: null, gtlF: null, gtlD: null, gtlEggM: null, tool: 'brace', expanded: false, checked: false, parents: [] },
+                                { id: 'p_s2', role: 's2_target_egg', isGoal: false, is1StatTarget: true, gtlM: null, gtlF: null, gtlD: null, gtlEggM: null, tool: 'brace', expanded: false, checked: false, parents: [] }
+                            ]
+                        },
+                        {
+                            id: 'p_nat_dual', role: 'nat_dual', isGoal: false, isTargetLine: false, isPartnerOfTarget: true, isDual: true,
+                            gtlD: null, gtlEggM: null, altD: null, altEggM: null, tool: s3Tool, expanded: false, checked: false,
+                            parents: [
+                                { id: 'p_s3', role: 's3_egg', isGoal: false, gtlD: null, gtlEggM: null, gtlEggF: null, tool: s3Tool, expanded: false, checked: false, parents: [] },
+                                { id: 'p_dual_egg', role: 'dual_egg', isGoal: false, isDual: true, gtlD: null, gtlEggM: null, gtlEggF: null, altD: null, altEggM: null, altEggF: null, tool: 'brace', expanded: false, checked: false, parents: [] }
+                            ]
+                        }
+                    ]
+                };
+            }
+
+            function createBlankTreeForCurrentStats() {
+                nodeOffsets = {};
+                clearNicknames();
+                let t;
+                if (activeStats.length === 3) t = createDefault3StatTree();
+                else if (activeStats.length === 2) t = createDefault2StatTree();
+                else t = createDefault1StatTree();
+
+                const clearNode = (node) => {
+                    ['gtlM', 'gtlF', 'gtlD', 'gtlEggM', 'gtlEggF', 'altD', 'altEggM', 'altEggF'].forEach((k) => {
+                        if (k in node) node[k] = null;
+                    });
+                    node.expanded = false;
+                    node.checked = false;
+                    if (node.parents) node.parents.forEach(clearNode);
+                };
+                clearNode(t);
+                return t;
+            }
+
+            let treeData = createBlankTreeForCurrentStats();
+
+            function createDefaultQuickState() {
+                return {
+                    stats: ['HP', 'ATK', 'DEF', 'SPD', 'SPE', 'NAT'],
+                    prices: { target1: 15, egg1: 2, ditto1: 6 },
+                    gtlBuys: {}
+                };
+            }
+            let quickState = createDefaultQuickState();
+
+            function getNodeLabel(node) {
+                const s1 = activeStats[0] || 'ATK';
+                const s2 = activeStats[1] || 'SPE';
+                const s3 = activeStats[2] || 'NAT';
+                switch (node.role) {
+                    case 'goal1': return `GOAL: ${s1}`;
+                    case 'goal2': return `GOAL: ${s1} + ${s2}`;
+                    case 's1_base': return `${s1} (Target Specie/Egg)`;
+                    case 's2_base': return `${s2} (Target Specie/Egg)`;
+                    case 'goal3': return `GOAL: ${s1} + ${s2} + ${s3}`;
+                    case 'target2': return `${s1} + ${s2}`;
+                    case 's1_target_egg': return `${s1} (Target Specie/Egg)`;
+                    case 's2_target_egg': return `${s2} (Target Specie/Egg)`;
+                    case 'nat_dual': return `${s3} + (${s1} / ${s2})`;
+                    case 's3_egg': return `${s3}`;
+                    case 'dual_egg': return `(${s1} / ${s2})`;
+                    default: return node.id;
+                }
+            }
+
+            function findNodeById(node, id) {
+                if (!node) return null;
+                if (node.id === id) return node;
+                if (node.parents) {
+                    for (let i = 0; i < node.parents.length; i++) {
+                        const found = findNodeById(node.parents[i], id);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            }
+
+            // Render Pill 1: Stat Selector Bar
+            function renderStatSelectorBar() {
+                const bar = document.getElementById('stat-selector-bar');
+                if (!bar) return;
+                const canRemove = activeStats.length > 1;
+                const canAdd = activeStats.length < 3;
+
+                const pillsHtml = activeStats.map((stat, idx) => {
+                    const isNat = stat === 'NAT';
+                    const labelColor = isNat ? 'text-emerald-400' : 'text-amber-400';
+                    const allowedOptions = (activeStats.length === 3 && idx < 2)
+                        ? ALL_STAT_OPTIONS.filter((opt) => opt !== 'NAT')
+                        : ALL_STAT_OPTIONS;
+                    const optionsHtml = allowedOptions.map((opt) => {
+                        const usedElsewhere = activeStats.some((s, i) => i !== idx && s === opt);
+                        return `<option value="${opt}" ${opt === stat ? 'selected' : ''} ${usedElsewhere ? 'disabled' : ''}>${opt}</option>`;
+                    }).join('');
+                    const removeBtn = canRemove
+                        ? `<button type="button" data-action="remove-stat" data-idx="${idx}" title="Remove stat" class="w-4 h-4 sm:w-5 sm:h-5 rounded-md bg-slate-800 hover:bg-red-500/25 hover:text-red-400 text-slate-400 flex items-center justify-center text-[10px] sm:text-xs font-bold leading-none transition shrink-0">×</button>`
+                        : '';
+                    return `
+                        <div class="flex items-center h-6 sm:h-8 gap-1 sm:gap-1.5 bg-[#151e31] border border-slate-700 rounded-lg px-1.5 sm:px-2 shrink-0">
+                            <span class="hidden lg:inline text-[10px] font-bold uppercase tracking-wider ${labelColor} whitespace-nowrap">${isNat ? 'NAT' : 'IV ' + (idx + 1)}</span>
+                            <select data-action="change-stat" data-idx="${idx}" class="w-[54px] lg:w-auto text-[10px] sm:text-xs font-semibold rounded-md bg-[#0b1220] border border-slate-600 text-slate-100 px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                ${optionsHtml}
+                            </select>
+                            ${removeBtn}
+                        </div>
+                    `;
+                }).join('');
+
+                const addBtnHtml = canAdd
+                    ? `<button type="button" data-action="add-stat" title="Add stat" class="flex items-center justify-center h-6 sm:h-8 px-2 sm:px-2.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-400 text-[10px] sm:text-xs font-bold transition whitespace-nowrap shrink-0">+<span class="hidden sm:inline">&nbsp;Add stat</span></button>`
+                    : `<button type="button" data-action="open-quick" title="Open Quick 4–7 Estimator" class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-sm font-bold flex items-center justify-center leading-none transition shrink-0">+</button>`;
+                bar.innerHTML = pillsHtml + addBtnHtml;
+            }
+
+            // Sync Cost Settings UI across Header & Quick View
+            function syncCostStripUI() {
+                const setVal = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el && document.activeElement !== el) el.value = v;
+                };
+                setVal('costTargetGender', costSettings.targetGender);
+                setVal('costEverstone', costSettings.everstone);
+                setVal('qpEverstone', costSettings.everstone);
+                setVal('qpGender', costSettings.targetGender);
+
+                const applySegStyle = (yenEl, bpEl) => {
+                    if (!yenEl || !bpEl) return;
+                    if (costSettings.braceBP) {
+                        yenEl.classList.remove('bg-rose-500/25', 'text-rose-300');
+                        yenEl.classList.add('text-slate-400', 'hover:text-slate-200');
+                        bpEl.classList.remove('text-slate-400', 'hover:text-slate-200');
+                        bpEl.classList.add('bg-emerald-500/25', 'text-emerald-300');
+                    } else {
+                        bpEl.classList.remove('bg-emerald-500/25', 'text-emerald-300');
+                        bpEl.classList.add('text-slate-400', 'hover:text-slate-200');
+                        yenEl.classList.remove('text-slate-400', 'hover:text-slate-200');
+                        yenEl.classList.add('bg-rose-500/25', 'text-rose-300');
+                    }
+                };
+                applySegStyle(document.getElementById('btnBraceYen'), document.getElementById('btnBraceBp'));
+                applySegStyle(document.getElementById('qpBraceYen'), document.getElementById('qpBraceBp'));
+            }
+
+            // Cost Calculations
+            function computeTreeTotalBP(node) {
+                if (!node || !costSettings.braceBP || node._isNeeded === false) return 0;
+                const forced = node._forcedChoice;
+                const isBuild = forced ? forced.source === 'BUILD' : Boolean(node._calc && node._calc.action === 'BUILD');
+                if (!isBuild || !node.expanded || !node.parents || node.parents.length !== 2) return 0;
+                let bp = 0;
+                node.parents.forEach((p) => {
+                    if (p.tool === 'brace') bp += BRACE_BP_COST;
+                    bp += computeTreeTotalBP(p);
+                });
+                return bp;
+            }
+
+            function computeNodeBuildBP(node) {
+                if (!node || !costSettings.braceBP || !node.expanded || !node.parents || node.parents.length !== 2) return 0;
+                if (!node._calc || !node._calc.bestBuild) return 0;
+                let bp = 0;
+                const p0 = node.parents[0];
+                const p1 = node.parents[1];
+                if (p0.tool === 'brace') bp += BRACE_BP_COST;
+                if (p1.tool === 'brace') bp += BRACE_BP_COST;
+                if (node._calc.bestBuild.p0Choice && node._calc.bestBuild.p0Choice.source === 'BUILD') bp += computeNodeBuildBP(p0);
+                if (node._calc.bestBuild.p1Choice && node._calc.bestBuild.p1Choice.source === 'BUILD') bp += computeNodeBuildBP(p1);
+                return bp;
+            }
+
+            function fmtBuildCost(yen, bp) {
+                return (costSettings.braceBP && bp > 0) ? `${fmtK(yen)} + ${bp}BP` : fmtK(yen);
+            }
+
+            function getDirectBuyOptions(node) {
+                const opts = [];
+                const isTargetOnly = Boolean(node.isGoal || node.isTargetLine);
+                const hasTarget = isTargetOnly || Boolean(node.is1StatTarget);
+                const hasEgg = !isTargetOnly;
+
+                if (hasTarget) {
+                    if (isValidPrice(node.gtlM)) opts.push({ type: 'M', cost: Number(node.gtlM), field: 'gtlM' });
+                    if (isValidPrice(node.gtlF)) opts.push({ type: 'F', cost: Number(node.gtlF), field: 'gtlF' });
+                }
+                if (hasEgg) {
+                    const allowEggF = !hasTarget && !node.isPartnerOfTarget;
+                    if (isValidPrice(node.gtlD)) opts.push({ type: 'D', cost: Number(node.gtlD), field: 'gtlD' });
+                    if (isValidPrice(node.gtlEggM)) opts.push({ type: 'EggM', cost: Number(node.gtlEggM), field: 'gtlEggM' });
+                    if (allowEggF && isValidPrice(node.gtlEggF)) opts.push({ type: 'EggF', cost: Number(node.gtlEggF), field: 'gtlEggF' });
+
+                    if (node.isDual) {
+                        if (isValidPrice(node.altD)) opts.push({ type: 'D', cost: Number(node.altD), field: 'altD' });
+                        if (isValidPrice(node.altEggM)) opts.push({ type: 'EggM', cost: Number(node.altEggM), field: 'altEggM' });
+                        if (allowEggF && isValidPrice(node.altEggF)) opts.push({ type: 'EggF', cost: Number(node.altEggF), field: 'altEggF' });
+                    }
+                }
+                return opts;
+            }
+
+            function computeNodeCosts(node) {
+                const buyOpts = getDirectBuyOptions(node);
+                let bestBuy = null;
+                for (let i = 0; i < buyOpts.length; i++) {
+                    if (!bestBuy || buyOpts[i].cost < bestBuy.cost) bestBuy = buyOpts[i];
+                }
+
+                let bestBuild = null;
+                if (node.expanded && node.parents && node.parents.length === 2) {
+                    const p0 = node.parents[0];
+                    const p1 = node.parents[1];
+                    computeNodeCosts(p0);
+                    computeNodeCosts(p1);
+
+                    // Target vs Ditto waives Target female gender fee (0k)
+                    if (node.isGoal && p0.isTargetLine && p1._calc && p1._calc.action === 'BUY' && p1._calc.buyType === 'D') {
+                        p0._partnerIsDitto = true;
+                        if (p0._calc && p0._calc.bestBuild && p0._calc.bestBuild.genderCost > 0) {
+                            p0._calc.bestBuild.total -= p0._calc.bestBuild.genderCost;
+                            p0._calc.bestBuild.genderCost = 0;
+                            if (p0._calc.action === 'BUILD' || (p0._calc.bestBuy && p0._calc.bestBuild.total <= p0._calc.bestBuy.cost)) {
+                                p0._calc.action = 'BUILD';
+                                p0._calc.bestCost = p0._calc.bestBuild.total;
+                            }
+                        }
+                    } else if (node.isGoal && p0.isTargetLine) {
+                        p0._partnerIsDitto = false;
+                    }
+
+                    const p0Opts = getDirectBuyOptions(p0).map((o) => ({ ...o, source: 'BUY' }));
+                    if (p0._calc && p0._calc.bestBuild) {
+                        const type = (p0.isTargetLine || p0.is1StatTarget) ? 'F' : 'EggM';
+                        p0Opts.push({ type, cost: p0._calc.bestBuild.total, field: null, source: 'BUILD' });
+                    }
+
+                    const p1Opts = getDirectBuyOptions(p1).map((o) => ({ ...o, source: 'BUY' }));
+                    if (p1._calc && p1._calc.bestBuild) {
+                        const type = (p1.isTargetLine || p1.is1StatTarget) ? 'F' : 'EggM';
+                        p1Opts.push({ type, cost: p1._calc.bestBuild.total, field: null, source: 'BUILD' });
+                    }
+
+                    const mustHaveTarget = Boolean(node.isGoal || node.isTargetLine || node.requireTarget);
+                    const baseExtraCost = getToolCost(p0.tool) + getToolCost(p1.tool);
+
+                    for (let i = 0; i < p0Opts.length; i++) {
+                        for (let j = 0; j < p1Opts.length; j++) {
+                            const a = p0Opts[i];
+                            const b = p1Opts[j];
+                            const aIsT = a.type === 'M' || a.type === 'F';
+                            const bIsT = b.type === 'M' || b.type === 'F';
+                            if (mustHaveTarget && !aIsT && !bIsT) continue;
+
+                            const isValid =
+                                (a.type === 'M' && (b.type === 'F' || b.type === 'D')) ||
+                                (a.type === 'F' && (b.type === 'M' || b.type === 'EggM' || b.type === 'D')) ||
+                                (a.type === 'D' && (b.type === 'M' || b.type === 'F' || b.type === 'EggM' || b.type === 'EggF')) ||
+                                (a.type === 'EggM' && (b.type === 'F' || b.type === 'EggF' || b.type === 'D')) ||
+                                (a.type === 'EggF' && (b.type === 'EggM' || b.type === 'D'));
+
+                            if (!isValid) continue;
+
+                            let genderCost = 0;
+                            if (!node.isGoal) genderCost = node.isTargetLine ? costSettings.targetGender : 5;
+
+                            const total = a.cost + b.cost + baseExtraCost + genderCost;
+                            if (!bestBuild || total < bestBuild.total) {
+                                bestBuild = { total, p0Choice: a, p1Choice: b, genderCost };
+                            }
+                        }
+                    }
+                }
+
+                let action = 'NONE';
+                let bestCost = Infinity;
+                if (bestBuy && bestBuild) {
+                    if (bestBuild.total <= bestBuy.cost) {
+                        action = 'BUILD';
+                        bestCost = bestBuild.total;
+                    } else {
+                        action = 'BUY';
+                        bestCost = bestBuy.cost;
+                    }
+                } else if (bestBuild) {
+                    action = 'BUILD';
+                    bestCost = bestBuild.total;
+                } else if (bestBuy) {
+                    action = 'BUY';
+                    bestCost = bestBuy.cost;
+                }
+
+                node._calc = {
+                    action, bestCost,
+                    buyType: bestBuy ? bestBuy.type : null,
+                    buyCost: bestBuy ? bestBuy.cost : null,
+                    buyField: bestBuy ? bestBuy.field : null,
+                    bestBuild
+                };
+            }
+
+            function markActiveUsage(node, isNeeded, forcedChoice) {
+                node._isNeeded = isNeeded;
+                node._forcedChoice = forcedChoice || null;
+
+                if (!isNeeded) {
+                    if (node.parents) node.parents.forEach((p) => markActiveUsage(p, false, null));
+                    return;
+                }
+
+                const useBuild = forcedChoice
+                    ? forcedChoice.source === 'BUILD'
+                    : Boolean(node._calc && node._calc.action === 'BUILD');
+
+                if (useBuild && node._calc && node._calc.bestBuild && node.parents && node.parents.length === 2) {
+                    markActiveUsage(node.parents[0], true, node._calc.bestBuild.p0Choice);
+                    markActiveUsage(node.parents[1], true, node._calc.bestBuild.p1Choice);
+                } else if (node.parents) {
+                    node.parents.forEach((p) => markActiveUsage(p, false, null));
+                }
+            }
+
+            function renderPriceCell(node, field, label, isCircled) {
+                const val = (node[field] !== null && node[field] !== undefined) ? node[field] : '';
+                const wrapCls = isCircled ? 'combo-circle' : 'p-0.5';
+                return `
+                    <div class="flex flex-col items-center ${wrapCls}">
+                        <span class="text-[9px] font-bold uppercase tracking-wide text-slate-400 leading-none mb-1">${label}</span>
+                        <input
+                            type="number" step="0.1" min="0" value="${val}" placeholder="-"
+                            data-action="price-input" data-node-id="${node.id}" data-field="${field}"
+                            class="price-input w-12 text-center text-xs font-bold rounded-lg py-1 px-1 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        />
+                    </div>
+                `;
+            }
+
+            function buildNodeHTML(node, isHidden) {
+                const calc = node._calc || {};
+                const isNeeded = node._isNeeded !== false;
+                const forced = node._forcedChoice;
+
+                const isBuild = isNeeded && (forced ? forced.source === 'BUILD' : calc.action === 'BUILD');
+                const isBuy = isNeeded && !isBuild && (forced ? forced.source === 'BUY' : calc.action === 'BUY');
+
+                const activeField = isBuy ? (forced ? forced.field : calc.buyField) : null;
+                const activeType = isBuy ? (forced ? forced.type : calc.buyType) : null;
+                const activeCost = isBuy ? (forced ? forced.cost : calc.buyCost) : null;
+
+                let cardStateClass = 'border-slate-600';
+                if (!isNeeded) cardStateClass = 'node-dimmed';
+                else if (isBuild) cardStateClass = 'node-build';
+                else if (isBuy) cardStateClass = 'node-buy';
+
+                let badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700/70 text-slate-400">Not needed</span>`;
+                const buildBp = computeNodeBuildBP(node);
+                const checkedAttr = node.checked ? 'checked' : '';
+                if (isBuild && calc.bestBuild) {
+                    badgeHtml = `<label class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-pointer select-none"><input type="checkbox" data-action="toggle-checked" data-node-id="${node.id}" ${checkedAttr} class="w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer" />BREED (${fmtBuildCost(calc.bestBuild.total, buildBp)})</label>`;
+                } else if (isBuy && activeType) {
+                    badgeHtml = `<label class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30 cursor-pointer select-none"><input type="checkbox" data-action="toggle-checked" data-node-id="${node.id}" ${checkedAttr} class="w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer" />BUY ${activeType} (${fmtK(activeCost)})</label>`;
+                } else if (isNeeded) {
+                    badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-300">Enter prices</span>`;
+                }
+
+                const hasParents = node.parents && node.parents.length === 2;
+                const buildTextHtml = (hasParents && isNeeded && calc.bestBuild)
+                    ? `<span class="text-[11px] font-semibold text-slate-400">Build: ${fmtBuildCost(calc.bestBuild.total, buildBp)}</span>`
+                    : '';
+
+                const showTarget = Boolean(node.isGoal || node.isTargetLine || node.is1StatTarget);
+                const showEgg = !node.isGoal && !node.isTargetLine;
+                const showEggF = showEgg && !showTarget && !node.isPartnerOfTarget;
+
+                let priceRowsHtml = '';
+                if (showTarget) {
+                    priceRowsHtml += `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-400 w-12 shrink-0">TARGET SPECIE</span>
+                            <div class="flex items-center gap-1.5">
+                                ${renderPriceCell(node, 'gtlM', 'Male', activeField === 'gtlM')}
+                                ${renderPriceCell(node, 'gtlF', 'Female', activeField === 'gtlF')}
+                            </div>
+                        </div>
+                    `;
+                }
+                if (showEgg) {
+                    const s1 = activeStats[0] || 'ATK';
+                    const s2 = activeStats[1] || 'SPE';
+                    const s3 = activeStats[2] || 'NAT';
+                    if (node.isDual) {
+                        const includeS3 = node.role === 'nat_dual' || Boolean(node.isPartnerOfTarget);
+                        const lbl1 = includeS3 ? `${s3} + ${s1}` : s1;
+                        const lbl2 = includeS3 ? `${s3} + ${s2}` : s2;
+                        priceRowsHtml += `
+                            <div class="${showTarget ? 'border-t border-slate-700/80 pt-2 mt-2' : ''} flex flex-col gap-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wide text-amber-400 whitespace-nowrap shrink-0">${lbl1}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        ${renderPriceCell(node, 'gtlD', 'Ditto', activeField === 'gtlD')}
+                                        ${renderPriceCell(node, 'gtlEggM', 'Egg_M', activeField === 'gtlEggM')}
+                                        ${showEggF ? renderPriceCell(node, 'gtlEggF', 'Egg_F', activeField === 'gtlEggF') : ''}
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 border-t border-slate-700/70 pt-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wide text-amber-400 whitespace-nowrap shrink-0">${lbl2}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        ${renderPriceCell(node, 'altD', 'Ditto', activeField === 'altD')}
+                                        ${renderPriceCell(node, 'altEggM', 'Egg_M', activeField === 'altEggM')}
+                                        ${showEggF ? renderPriceCell(node, 'altEggF', 'Egg_F', activeField === 'altEggF') : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        priceRowsHtml += `
+                            <div class="${showTarget ? 'border-t border-slate-700/80 pt-2 mt-2' : ''} flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400 w-12 shrink-0">EGG/D</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${renderPriceCell(node, 'gtlD', 'Ditto', activeField === 'gtlD')}
+                                    ${renderPriceCell(node, 'gtlEggM', 'Egg_M', activeField === 'gtlEggM')}
+                                    ${showEggF ? renderPriceCell(node, 'gtlEggF', 'Egg_F', activeField === 'gtlEggF') : ''}
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                const toolHtml = node.isGoal ? '' : `
+                    <div class="flex items-center justify-between gap-2 text-xs pt-2 border-t border-slate-700/60">
+                        <span class="text-slate-400 font-medium">Item:</span>
+                        <span class="text-[11px] font-bold rounded-lg border ${node.tool === 'everstone' ? 'border-rose-500/40 bg-rose-500/15 text-rose-300' : (costSettings.braceBP ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-slate-600 bg-[#0f1626] text-slate-200')} px-2.5 py-1">
+                            ${node.tool === 'everstone' ? `Everstone (+${fmtK(costSettings.everstone)})` : (costSettings.braceBP ? `Brace (${BRACE_BP_COST} BP)` : 'Brace (+10k)')}
+                        </span>
+                    </div>
+                `;
+
+                const autoGenderLabel = node.isGoal
+                    ? ''
+                    : (node.isTargetLine
+                        ? (node._partnerIsDitto ? 'Random (0k — vs Ditto)' : `Female (+${fmtK(costSettings.targetGender)})`)
+                        : 'Male (+5k)');
+
+                const autoGenderClass = (node.isTargetLine && node._partnerIsDitto) ? 'text-emerald-400' : 'text-amber-300';
+
+                const genderHtml = (hasParents && node.expanded && !node.isGoal && !node.checked) ? `
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                        <span>Gender (auto):</span>
+                        <span class="font-semibold ${autoGenderClass}">${autoGenderLabel}</span>
+                    </div>
+                ` : '';
+
+                const expandBtnHtml = (hasParents && !node.checked) ? `
+                    <button type="button" data-action="toggle-expand" data-node-id="${node.id}"
+                        class="w-full py-1.5 rounded-xl text-xs font-bold transition ${node.expanded
+                            ? 'bg-slate-700 hover:bg-slate-600 text-slate-200'
+                            : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'}">
+                        ${node.expanded ? '- Hide parents' : '+ Expand / Breed'}
+                    </button>
+                ` : '';
+
+                const offset = nodeOffsets[node.id] || { x: 0, y: 0 };
+                const safeNickname = String(nodeNicknames[node.id] || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+
+                return `
+                    <div id="${node.id}" data-node-id="${node.id}"
+                        style="transform: translate(${offset.x}px, ${offset.y}px);"
+                        class="node-card w-[310px] p-3.5 flex flex-col gap-2.5 ${cardStateClass} ${isHidden ? 'invisible pointer-events-none' : ''}">
+                        <div class="node-header flex items-center gap-2 pb-1">
+                            <h3 class="text-[13px] font-bold text-white leading-tight truncate min-w-0">${getNodeLabel(node)}</h3>
+                            <div class="ml-auto flex items-center gap-1.5 shrink-0">
+                                <input
+                                    type="text"
+                                    data-nickname-node="${node.id}"
+                                    value="${safeNickname}"
+                                    placeholder="Nickname"
+                                    aria-label="Nickname for ${getNodeLabel(node)}"
+                                    class="border-b border-slate-700 focus:border-amber-400 bg-transparent text-xs text-slate-200 placeholder:text-slate-500 px-1 py-0.5 outline-none w-[96px] text-right"
+                                />
+                                <span class="text-slate-500 text-xs select-none shrink-0" title="Drag to move">⋮⋮</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            ${badgeHtml}
+                            ${buildTextHtml}
+                        </div>
+                        <div class="price-box rounded-xl p-2.5">
+                            ${priceRowsHtml}
+                        </div>
+                        ${toolHtml}
+                        ${genderHtml}
+                        ${expandBtnHtml}
+                    </div>
+                `;
+            }
+
+            function renderTree() {
+                computeNodeCosts(treeData);
+                markActiveUsage(treeData, true, null);
+                treeData._totalBP = computeTreeTotalBP(treeData);
+
+                const container = document.getElementById('treeContainer');
+                if (!container) return;
+
+                if (activeStats.length === 1) {
+                    container.innerHTML = `
+                        <div class="flex flex-col items-center justify-center min-w-[310px]">
+                            ${buildNodeHTML(treeData, false)}
+                        </div>
+                    `;
+                } else if (activeStats.length === 2) {
+                    const hideParents = !treeData.expanded || Boolean(treeData.checked);
+                    container.innerHTML = `
+                        <div class="flex flex-col items-center justify-center gap-12 min-w-[310px]">
+                            ${buildNodeHTML(treeData.parents[0], hideParents)}
+                            ${buildNodeHTML(treeData.parents[1], hideParents)}
+                        </div>
+                        <div class="flex flex-col items-center justify-center min-w-[310px]">
+                            ${buildNodeHTML(treeData, false)}
+                        </div>
+                    `;
+                } else {
+                    const pTarget = treeData.parents[0];
+                    const pNatDual = treeData.parents[1];
+                    const hideCol2 = !treeData.expanded || Boolean(treeData.checked);
+                    const hideCol1Target = hideCol2 || !pTarget.expanded || Boolean(pTarget.checked);
+                    const hideCol1Nat = hideCol2 || !pNatDual.expanded || Boolean(pNatDual.checked);
+
+                    container.innerHTML = `
+                        <div class="flex flex-col items-center justify-center gap-16 min-w-[310px]">
+                            <div class="flex flex-col items-center gap-7">
+                                ${pTarget.parents.map((n) => buildNodeHTML(n, hideCol1Target)).join('')}
+                            </div>
+                            <div class="flex flex-col items-center gap-7">
+                                ${pNatDual.parents.map((n) => buildNodeHTML(n, hideCol1Nat)).join('')}
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center justify-center gap-24 min-w-[310px]">
+                            ${buildNodeHTML(pTarget, hideCol2)}
+                            ${buildNodeHTML(pNatDual, hideCol2)}
+                        </div>
+                        <div class="flex flex-col items-center justify-center min-w-[310px]">
+                            ${buildNodeHTML(treeData, false)}
+                        </div>
+                    `;
+                }
+
+                attachNodeDragHandlers();
+
+
+
+                requestAnimationFrame(() => {
+                    drawConnectors();
+                    syncSizer();
+                });
+            }
+
+            // Compute bounding box of visible nodes & scale canvasSizer cleanly
+            function syncSizer() {
+                const sizer = document.getElementById('canvasSizer');
+                const wrapper = document.getElementById('canvasWrapper');
+                if (!sizer || !wrapper) return;
+
+                const wRect = wrapper.getBoundingClientRect();
+                const scale = currentZoom || 1;
+                let maxCardRight = wrapper.offsetWidth;
+                let maxCardBottom = wrapper.offsetHeight;
+
+                document.querySelectorAll('.node-card').forEach((card) => {
+                    if (card.classList.contains('invisible')) return;
+                    const r = card.getBoundingClientRect();
+                    const right = (r.right - wRect.left) / scale + 48;
+                    const bottom = (r.bottom - wRect.top) / scale + 48;
+                    if (right > maxCardRight) maxCardRight = right;
+                    if (bottom > maxCardBottom) maxCardBottom = bottom;
+                });
+
+                sizer.style.width = `${Math.ceil(maxCardRight * scale)}px`;
+                sizer.style.height = `${Math.ceil(maxCardBottom * scale)}px`;
+            }
+
+            // Dynamic SVG Connectors & Item Pills (only for visible nodes)
+            function drawConnectors() {
+                if (isQuickMode) return;
+                const svg = document.getElementById('connectorsSvg');
+                const labelsSvg = document.getElementById('labelsSvg');
+                const wrapper = document.getElementById('canvasWrapper');
+                if (!svg || !labelsSvg || !wrapper) return;
+
+                svg.innerHTML = '';
+                labelsSvg.innerHTML = '';
+                svg.style.width = '0px';
+                svg.style.height = '0px';
+                labelsSvg.style.width = '0px';
+                labelsSvg.style.height = '0px';
+
+                const wRect = wrapper.getBoundingClientRect();
+                const scale = currentZoom || 1;
+                const NS = 'http://www.w3.org/2000/svg';
+
+                let maxW = 0;
+                let maxH = 0;
+                document.querySelectorAll('.node-card').forEach((card) => {
+                    if (card.classList.contains('invisible')) return;
+                    const r = card.getBoundingClientRect();
+                    const right = (r.right - wRect.left) / scale + 48;
+                    const bottom = (r.bottom - wRect.top) / scale + 48;
+                    if (right > maxW) maxW = right;
+                    if (bottom > maxH) maxH = bottom;
+                });
+                maxW = Math.max(maxW, 1);
+                maxH = Math.max(maxH, 1);
+                svg.style.width = `${maxW}px`;
+                svg.style.height = `${maxH}px`;
+                labelsSvg.style.width = `${maxW}px`;
+                labelsSvg.style.height = `${maxH}px`;
+                svg.setAttribute('viewBox', `0 0 ${maxW} ${maxH}`);
+                labelsSvg.setAttribute('viewBox', `0 0 ${maxW} ${maxH}`);
+
+                function drawPill(x, y, text, borderColor, textColor) {
+                    const width = text.length * 6.4 + 16;
+                    const height = 22;
+
+                    const rect = document.createElementNS(NS, 'rect');
+                    rect.setAttribute('x', x - width / 2);
+                    rect.setAttribute('y', y - height / 2);
+                    rect.setAttribute('width', width);
+                    rect.setAttribute('height', height);
+                    rect.setAttribute('rx', height / 2);
+                    rect.setAttribute('fill', '#1e293b');
+                    rect.setAttribute('stroke', borderColor);
+                    rect.setAttribute('stroke-width', '1.6');
+                    labelsSvg.appendChild(rect);
+
+                    const txt = document.createElementNS(NS, 'text');
+                    txt.setAttribute('x', x);
+                    txt.setAttribute('y', y + 4);
+                    txt.setAttribute('text-anchor', 'middle');
+                    txt.setAttribute('fill', textColor);
+                    txt.setAttribute('font-size', '10.5');
+                    txt.setAttribute('font-weight', '700');
+                    txt.textContent = text;
+                    labelsSvg.appendChild(txt);
+                }
+
+                function connectPair(childNode) {
+                    if (!childNode || !childNode.expanded || childNode.checked || !childNode.parents || childNode.parents.length !== 2) return;
+
+                    const cEl = document.getElementById(childNode.id);
+                    const p0El = document.getElementById(childNode.parents[0].id);
+                    const p1El = document.getElementById(childNode.parents[1].id);
+                    if (!cEl || !p0El || !p1El) return;
+                    if (cEl.classList.contains('invisible') || p0El.classList.contains('invisible') || p1El.classList.contains('invisible')) return;
+
+                    const cR = cEl.getBoundingClientRect();
+                    const tx = (cR.left - wRect.left) / scale;
+                    const ty = (cR.top + cR.height / 2 - wRect.top) / scale;
+
+                    const isActive = childNode._isNeeded !== false && childNode._calc && childNode._calc.action === 'BUILD';
+                    const isCB = document.documentElement.classList.contains('cb-mode'); const strokeColor = isActive ? (isCB ? '#0072B2' : '#10b981') : '#64748b';
+                    const strokeWidth = isActive ? '2.5' : '1.8';
+
+                    const p0R = p0El.getBoundingClientRect();
+                    const p1R = p1El.getBoundingClientRect();
+                    const maxParentRight = Math.max((p0R.right - wRect.left) / scale, (p1R.right - wRect.left) / scale);
+                    const rawGap = tx - maxParentRight;
+                    const mergeX = rawGap > 40 ? tx - Math.min(54, Math.max(38, rawGap * 0.35)) : tx - 36;
+
+                    const stem = document.createElementNS(NS, 'path');
+                    stem.setAttribute('d', `M ${mergeX} ${ty} L ${tx - 4} ${ty}`);
+                    stem.setAttribute('fill', 'none');
+                    stem.setAttribute('stroke', strokeColor);
+                    stem.setAttribute('stroke-width', strokeWidth);
+                    svg.appendChild(stem);
+
+                    const arrow = document.createElementNS(NS, 'polygon');
+                    arrow.setAttribute('points', `${tx},${ty} ${tx - 7},${ty - 4} ${tx - 7},${ty + 4}`);
+                    arrow.setAttribute('fill', strokeColor);
+                    svg.appendChild(arrow);
+
+                    childNode.parents.forEach((p, idx) => {
+                        const pEl = idx === 0 ? p0El : p1El;
+                        const pR = pEl.getBoundingClientRect();
+                        const sx = (pR.right - wRect.left) / scale;
+                        const sy = (pR.top + pR.height / 2 - wRect.top) / scale;
+                        const distX = mergeX - sx;
+                        const curvePull = distX >= 0
+                            ? Math.max(36, distX * 0.5)
+                            : Math.max(60, Math.abs(distX) * 0.4);
+
+                        const path = document.createElementNS(NS, 'path');
+                        path.setAttribute('d', `M ${sx} ${sy} C ${sx + curvePull} ${sy}, ${mergeX - curvePull} ${ty}, ${mergeX} ${ty}`);
+                        path.setAttribute('fill', 'none');
+                        path.setAttribute('stroke', strokeColor);
+                        path.setAttribute('stroke-width', strokeWidth);
+                        svg.appendChild(path);
+
+                        const cost = getToolCost(p.tool);
+                        const labelText = p.tool === 'brace'
+                            ? (costSettings.braceBP ? `${BRACE_BP_COST} BP Brace` : `+${cost}k Brace`)
+                            : `+${fmtK(cost)} ${getToolShortName(p.tool)}`;
+                        const pillColor = (p.tool === 'brace' && costSettings.braceBP) ? (isCB ? ['#0072B2', '#56B4E9'] : ['#10b981', '#34d399']) : (isCB ? ['#D55E00', '#E69F00'] : ['#ef4444', '#f87171']);
+
+                        const midX = sx + (mergeX - sx) * 0.45;
+                        const midY = sy + (ty - sy) * 0.35;
+                        drawPill(midX, midY, labelText, pillColor[0], pillColor[1]);
+                    });
+
+                    if (childNode.isGoal === false && childNode._calc && childNode._calc.bestBuild && childNode._calc.bestBuild.genderCost > 0) {
+                        drawPill(mergeX, ty - 2, `+${fmtK(childNode._calc.bestBuild.genderCost)}`, '#f59e0b', '#fbbf24');
+                    }
+
+                    connectPair(childNode.parents[0]);
+                    connectPair(childNode.parents[1]);
+                }
+
+                connectPair(treeData);
+                syncSizer();
+            }
+
+            // Draggable Node Headers (Mouse + Touch), safely ignoring nickname input interactions
+            function attachNodeDragHandlers() {
+                document.querySelectorAll('.node-header').forEach((header) => {
+                    const card = header.closest('.node-card');
+                    if (!card) return;
+
+                    const startDrag = (clientX, clientY) => {
+                        const id = card.getAttribute('data-node-id');
+                        const orig = nodeOffsets[id] || { x: 0, y: 0 };
+                        const startX = clientX;
+                        const startY = clientY;
+
+                        const moveDrag = (cx, cy) => {
+                            const dx = (cx - startX) / (currentZoom || 1);
+                            const dy = (cy - startY) / (currentZoom || 1);
+                            nodeOffsets[id] = { x: orig.x + dx, y: orig.y + dy };
+                            card.style.transform = `translate(${nodeOffsets[id].x}px, ${nodeOffsets[id].y}px)`;
+                            drawConnectors();
+                            syncSizer();
+                        };
+
+                        const onMouseMove = (e) => moveDrag(e.clientX, e.clientY);
+                        const onTouchMove = (e) => {
+                            if (e.touches.length === 1) {
+                                e.preventDefault();
+                                moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+                            }
+                        };
+                        const stopDrag = () => {
+                            window.removeEventListener('mousemove', onMouseMove);
+                            window.removeEventListener('mouseup', stopDrag);
+                            window.removeEventListener('touchmove', onTouchMove);
+                            window.removeEventListener('touchend', stopDrag);
+                        };
+
+                        window.addEventListener('mousemove', onMouseMove);
+                        window.addEventListener('mouseup', stopDrag);
+                        window.addEventListener('touchmove', onTouchMove, { passive: false });
+                        window.addEventListener('touchend', stopDrag);
+                    };
+
+                    header.addEventListener('mousedown', (e) => {
+                        if (e.target.closest('input[data-nickname-node]')) return;
+                        e.stopPropagation();
+                        startDrag(e.clientX, e.clientY);
+                    });
+                    header.addEventListener('touchstart', (e) => {
+                        if (e.target.closest('input[data-nickname-node]')) return;
+                        if (e.touches.length === 1) {
+                            e.stopPropagation();
+                            startDrag(e.touches[0].clientX, e.touches[0].clientY);
+                        }
+                    }, { passive: true });
+                });
+
+                document.querySelectorAll('input[data-nickname-node]').forEach((input) => {
+                    ['mousedown', 'pointerdown', 'touchstart', 'click'].forEach((evtName) => {
+                        input.addEventListener(evtName, (e) => {
+                            e.stopPropagation();
+                        });
+                    });
+                });
+            }
+
+            // Quick 4-7 Stats Estimator
+            function syncQuickBaseInputs() {
+                const setVal = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el && document.activeElement !== el) el.value = v;
+                };
+                setVal('qpTarget', quickState.prices.target1);
+                setVal('qpEgg', quickState.prices.egg1);
+                setVal('qpDitto', quickState.prices.ditto1);
+                syncCostStripUI();
+            }
+
+            function computeQuickTiers() {
+                const p = quickState.prices;
+                const brace = getBraceCost();
+                const everstone = costSettings.everstone;
+                const targetGender = costSettings.targetGender;
+                const eggGender = 5;
+
+                const ivCount = quickState.stats.filter((s) => s !== 'NAT').length;
+                const hasNat = quickState.stats.includes('NAT');
+                const cheapestEgg1 = Math.min(p.egg1, p.ditto1);
+                const merge2Brace = 2 * brace + targetGender;
+                const mergeEgg2Brace = 2 * brace + eggGender;
+                const mergeNat = everstone + brace + eggGender;
+
+                const tiers = [];
+                const bestCostMap = {};
+                const bestBpMap = {};
+
+                const addTier = (key, label, recipe, buildCost, buildBp, isGoal) => {
+                    const rawBuy = quickState.gtlBuys[key];
+                    const buyCost = isValidPrice(rawBuy) ? Number(rawBuy) : null;
+                    let choice = 'BUILD';
+                    let bestCost = buildCost;
+                    let bestBp = costSettings.braceBP ? buildBp : 0;
+                    let savings = null;
+
+                    if (buyCost !== null) {
+                        if (buyCost < buildCost) {
+                            choice = 'BUY';
+                            bestCost = buyCost;
+                            bestBp = 0;
+                            savings = buildCost - buyCost;
+                        } else {
+                            choice = 'BUILD';
+                            bestCost = buildCost;
+                            bestBp = costSettings.braceBP ? buildBp : 0;
+                            savings = buyCost - buildCost;
+                        }
+                    }
+
+                    bestCostMap[key] = bestCost;
+                    bestBpMap[key] = bestBp;
+                    tiers.push({ key, label, recipe, buildCost, buyCost, choice, bestCost, bestBp, savings, isGoal });
+                };
+
+                if (ivCount >= 2) {
+                    const braceLabel = costSettings.braceBP ? `${2 * BRACE_BP_COST} BP` : fmtK(2 * brace);
+                    addTier('2iv', '2x31', `1x31 Target Specie (${fmtK(p.target1)}) + 1x31 Egg/D (${fmtK(cheapestEgg1)}) + 2×Brace (${braceLabel}) + Gender (${fmtK(targetGender)})`, p.target1 + cheapestEgg1 + merge2Brace, 2 * BRACE_BP_COST, !hasNat && ivCount === 2);
+                }
+
+                const egg2Cost = cheapestEgg1 + p.egg1 + mergeEgg2Brace;
+                const egg2Bp = 2 * BRACE_BP_COST;
+
+                for (let n = 3; n <= ivCount; n++) {
+                    const prevKey = `${n - 1}iv`;
+                    const prevCost = bestCostMap[prevKey];
+                    const prevBp = bestBpMap[prevKey] || 0;
+                    const braceLabel = costSettings.braceBP ? `${2 * BRACE_BP_COST} BP` : fmtK(2 * brace);
+                    addTier(`${n}iv`, `${n}x31`, `${n - 1}x31 (${fmtK(prevCost)}) + 2x31 Egg (${fmtK(egg2Cost)}) + 2×Brace (${braceLabel}) + Gender (${fmtK(targetGender)})`, prevCost + egg2Cost + merge2Brace, prevBp + egg2Bp + 2 * BRACE_BP_COST, !hasNat && n === ivCount);
+                }
+
+                if (hasNat) {
+                    const natBase = p.egg1;
+                    const singleBraceLabel = costSettings.braceBP ? `${BRACE_BP_COST} BP` : fmtK(brace);
+                    addTier('1iv_nat', '1x31 + NAT', `1x31 Egg/D (${fmtK(cheapestEgg1)}) + NAT Egg (${fmtK(natBase)}) + Stone (${fmtK(everstone)}) + Brace (${singleBraceLabel}) + Male (5k)`, cheapestEgg1 + natBase + mergeNat, BRACE_BP_COST, false);
+
+                    for (let n = 2; n <= ivCount; n++) {
+                        const ivCost = bestCostMap[`${n}iv`];
+                        const ivBp = bestBpMap[`${n}iv`] || 0;
+                        const prevNatCost = bestCostMap[`${n - 1}iv_nat`];
+                        const prevNatBp = bestBpMap[`${n - 1}iv_nat`] || 0;
+                        addTier(`${n}iv_nat`, `${n}x31 + NAT`, `${n}x31 (${fmtK(ivCost)}) + ${n - 1}x31+NAT (${fmtK(prevNatCost)}) + Stone (${fmtK(everstone)}) + Brace (${singleBraceLabel}) + Male (5k)`, ivCost + prevNatCost + mergeNat, ivBp + prevNatBp + BRACE_BP_COST, n === ivCount);
+                    }
+                }
+
+                return tiers;
+            }
+
+            function renderQuickEstimator() {
+                const chipsEl = document.getElementById('quickStatChips');
+                if (chipsEl) {
+                    const canDisable = quickState.stats.length > 4;
+                    chipsEl.innerHTML = ALL_STAT_OPTIONS.map((stat) => {
+                        const active = quickState.stats.includes(stat);
+                        const isNat = stat === 'NAT';
+                        let cls = 'bg-[#0b1220] border-slate-700 text-slate-400';
+                        if (active) {
+                            cls = isNat ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-amber-500/20 border-amber-500 text-amber-300';
+                        }
+                        const cursor = active && !canDisable ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer';
+                        return `<button type="button" data-action="quick-stat" data-stat="${stat}" class="px-3 py-1 rounded-lg border text-xs font-bold transition ${cls} ${cursor}">${stat}</button>`;
+                    }).join('');
+                }
+
+                const ivCount = quickState.stats.filter((s) => s !== 'NAT').length;
+                const hasNat = quickState.stats.includes('NAT');
+                const goalName = hasNat ? `${ivCount}x31 + NAT` : `${ivCount}x31`;
+
+                const goalBadge = document.getElementById('quickGoalBadge');
+                if (goalBadge) goalBadge.textContent = `GOAL: ${goalName}`;
+
+                const tiers = computeQuickTiers();
+                const tbody = document.getElementById('quickTableBody');
+                if (tbody) {
+                    tbody.innerHTML = tiers.map((t) => {
+                        const isBuy = t.choice === 'BUY';
+                        const badgeHtml = isBuy
+                            ? `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">BUY</span>`
+                            : `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">BUILD</span>`;
+                        const savingsText = t.savings === null ? '—' : `<span class="font-bold ${isBuy ? 'text-blue-400' : 'text-emerald-400'}">${fmtK(t.savings)}</span>`;
+                        const bpText = costSettings.braceBP && t.bestBp > 0 ? `<span class="font-bold text-emerald-300">${fmtBP(t.bestBp)}</span>` : '<span class="text-slate-500">0 BP</span>';
+                        const rowCls = t.isGoal ? 'bg-emerald-500/10' : 'hover:bg-slate-800/40';
+                        const inputVal = t.buyCost !== null ? t.buyCost : '';
+
+                        return `
+                            <tr class="${rowCls}">
+                                <td class="py-3 px-4 font-bold text-white whitespace-nowrap">${t.label}${t.isGoal ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-600 text-white uppercase">Goal</span>' : ''}</td>
+                                <td class="py-3 px-4 text-right font-bold text-white">${fmtK(t.buildCost)}</td>
+                                <td class="py-3 px-4 text-center">
+                                    <div class="inline-flex items-center relative">
+                                        <input type="number" min="0" step="1" value="${inputVal}" placeholder="-" data-action="quick-buy" data-tier="${t.key}" class="price-input w-20 text-center text-xs font-bold rounded-lg py-1 px-2 pr-5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+                                        <span class="absolute right-1.5 text-[10px] text-slate-400 font-bold pointer-events-none">k</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4 text-right">${savingsText}</td>
+                                <td class="py-3 px-4 text-center">${badgeHtml}</td>
+                                <td class="py-3 px-4 text-right whitespace-nowrap">${bpText}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                const goalTier = tiers[tiers.length - 1];
+                const summaryCard = document.getElementById('quickSummaryCard');
+                if (summaryCard && goalTier) {
+                    const totalBpUsed = goalTier.bestBp || 0;
+                    const stepsHtml = tiers.map((t) => `
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="w-2 h-2 rounded-full ${t.choice === 'BUY' ? 'bg-blue-500' : 'bg-emerald-500'} shrink-0"></span>
+                            <span class="font-bold text-slate-100">${t.label}:</span>
+                            <span class="text-slate-300">${t.choice === 'BUY' ? `Buy on GTL (${fmtK(t.buyCost)})` : `Build (${fmtK(t.buildCost)}) — ${t.recipe}`}</span>
+                        </div>
+                    `).join('');
+                    const bpSummary = (costSettings.braceBP && totalBpUsed > 0)
+                        ? `<div class="text-xs font-bold text-emerald-300 mt-1">+ ${fmtBP(totalBpUsed)} used</div>`
+                        : `<div class="text-[11px] font-semibold text-slate-400 mt-0.5">Total BP: ${fmtBP(totalBpUsed)}</div>`;
+                    summaryCard.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-700/70">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Estimated Total Plan</div>
+                                <h3 class="text-lg font-extrabold text-white">GOAL: ${goalName}</h3>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[11px] font-semibold text-slate-400">Minimum Estimated (${goalTier.choice})</div>
+                                <div class="text-2xl font-extrabold ${goalTier.choice === 'BUY' ? 'text-blue-400' : 'text-emerald-400'}">${fmtK(goalTier.bestCost)}</div>
+                                ${bpSummary}
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5">${stepsHtml}</div>
+                    `;
+
+                }
+            }
+
+            // Zoom & Fit Helpers
+            function applyZoom(val) {
+                currentZoom = Math.min(1.8, Math.max(0.25, Math.round(val * 100) / 100));
+                const wrapper = document.getElementById('canvasWrapper');
+                const zoomLabel = document.getElementById('zoomLabel');
+                if (wrapper) wrapper.style.transform = `scale(${currentZoom})`;
+                if (zoomLabel) zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+                drawConnectors();
+                syncSizer();
+            }
+
+            function fitToScreen() {
+                const vp = document.getElementById('viewport');
+                const wrapper = document.getElementById('canvasWrapper');
+                if (!vp || !wrapper) return;
+                wrapper.style.transform = 'scale(1)';
+                currentZoom = 1;
+                vp.scrollLeft = 0;
+                vp.scrollTop = 0;
+                const w = Math.max(wrapper.scrollWidth, 1);
+                const h = Math.max(wrapper.scrollHeight, 1);
+                const scaleX = (vp.clientWidth - 24) / w;
+                const scaleY = (vp.clientHeight - 24) / h;
+                applyZoom(Math.min(1, scaleX, scaleY));
+            }
+
+            // View Mode Toggle (Tree <-> Quick 4-7)
+            function setViewMode(quick) {
+                isQuickMode = quick;
+                const canvasSizer = document.getElementById('canvasSizer');
+                const quickView = document.getElementById('quickView');
+                const statSelectorBar = document.getElementById('stat-selector-bar');
+                const treeZoomControls = document.getElementById('treeZoomControls');
+                const canvasActionControls = document.getElementById('canvasActionControls');
+                const quickReturnWrap = document.getElementById('quickReturnWrap');
+
+                if (isQuickMode) {
+                    if (canvasSizer) canvasSizer.classList.add('hidden');
+                    if (quickView) quickView.classList.remove('hidden');
+                    if (statSelectorBar) statSelectorBar.classList.add('hidden');
+                    if (treeZoomControls) treeZoomControls.classList.add('hidden');
+                    if (canvasActionControls) canvasActionControls.classList.add('hidden');
+                    if (quickReturnWrap) {
+                        quickReturnWrap.classList.remove('hidden');
+                        quickReturnWrap.classList.add('flex');
+                    }
+                    syncQuickBaseInputs();
+                    renderQuickEstimator();
+                } else {
+                    if (quickView) quickView.classList.add('hidden');
+                    if (canvasSizer) canvasSizer.classList.remove('hidden');
+                    if (statSelectorBar) statSelectorBar.classList.remove('hidden');
+                    if (treeZoomControls) treeZoomControls.classList.remove('hidden');
+                    if (canvasActionControls) canvasActionControls.classList.remove('hidden');
+                    if (quickReturnWrap) {
+                        quickReturnWrap.classList.add('hidden');
+                        quickReturnWrap.classList.remove('flex');
+                    }
+                    renderTree();
+                    requestAnimationFrame(fitToScreen);
+                }
+            }
+
+            // Help Modal Helpers
+            function openHelpModal() {
+                const modal = document.getElementById('helpModal');
+                if (modal) modal.classList.remove('hidden');
+            }
+            function closeHelpModal() {
+                const modal = document.getElementById('helpModal');
+                if (modal) modal.classList.add('hidden');
+            }
+
+            function loadExampleData() {
+                activeStats = ['ATK', 'SPE', 'NAT'];
+                costSettings.targetGender = 5;
+                costSettings.braceBP = false;
+                costSettings.everstone = 5;
+                nodeOffsets = {};
+                clearNicknames();
+
+                const t = createDefault3StatTree();
+
+                // GOAL: ATK + SPE + NAT
+                t.gtlM = null;
+                t.gtlF = 100;
+                t.expanded = true;
+
+                // ATK + SPE
+                const pTarget = t.parents[0];
+                pTarget.gtlM = 50;
+                pTarget.gtlF = 47;
+                pTarget.expanded = true;
+
+                // ATK (Target/Egg)
+                const pS1 = pTarget.parents[0];
+                pS1.gtlM = 22;
+                pS1.gtlF = 28;
+                pS1.gtlD = 6;
+                pS1.gtlEggM = 5.7;
+
+                // SPE (Target/Egg)
+                const pS2 = pTarget.parents[1];
+                pS2.gtlM = 20;
+                pS2.gtlF = 28;
+                pS2.gtlD = 6;
+                pS2.gtlEggM = 5.8;
+
+                // NAT + (ATK / SPE)
+                const pNatDual = t.parents[1];
+                pNatDual.gtlD = null;
+                pNatDual.gtlEggM = 35;
+                pNatDual.altD = 30;
+                pNatDual.altEggM = null;
+                pNatDual.expanded = true;
+
+                // NAT
+                const pS3 = pNatDual.parents[0];
+                pS3.gtlD = 6;
+                pS3.gtlEggM = 1.5;
+                pS3.gtlEggF = 1.2;
+
+                // (ATK / SPE)
+                const pDualEgg = pNatDual.parents[1];
+                pDualEgg.gtlD = 6;
+                pDualEgg.gtlEggM = 2;
+                pDualEgg.gtlEggF = 1.5;
+                pDualEgg.altD = 6;
+                pDualEgg.altEggM = 2.3;
+                pDualEgg.altEggF = 1.5;
+
+                treeData = t;
+                closeHelpModal();
+                syncCostStripUI();
+
+                if (isQuickMode) {
+                    setViewMode(false);
+                } else {
+                    renderStatSelectorBar();
+                    renderTree();
+                    requestAnimationFrame(fitToScreen);
+                }
+            }
+
+            // Event Wiring
+            document.addEventListener('DOMContentLoaded', () => {
+                const statBar = document.getElementById('stat-selector-bar');
+                if (statBar) {
+                    statBar.addEventListener('change', (e) => {
+                        const target = e.target;
+                        if (target.dataset.action === 'change-stat') {
+                            const idx = Number(target.dataset.idx);
+                            const val = target.value;
+                            if (activeStats.some((s, i) => i !== idx && s === val)) {
+                                renderStatSelectorBar();
+                                return;
+                            }
+                            activeStats[idx] = val;
+                            if (activeStats.length === 1) {
+                                treeData.tool = val === 'NAT' ? 'everstone' : 'brace';
+                            } else if (activeStats.length === 2 && treeData.parents[idx]) {
+                                treeData.parents[idx].tool = val === 'NAT' ? 'everstone' : 'brace';
+                            } else if (activeStats.length === 3 && idx === 2) {
+                                const t = val === 'NAT' ? 'everstone' : 'brace';
+                                if (treeData.parents[1]) {
+                                    treeData.parents[1].tool = t;
+                                    if (treeData.parents[1].parents[0]) treeData.parents[1].parents[0].tool = t;
+                                }
+                            }
+                            renderStatSelectorBar();
+                            renderTree();
+                        }
+                    });
+
+                    statBar.addEventListener('click', (e) => {
+                        const btn = e.target.closest('button');
+                        if (!btn) return;
+                        const action = btn.dataset.action;
+                        if (action === 'add-stat' && activeStats.length < 3) {
+                            const order = ['NAT', 'HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE'];
+                            const next = order.find((s) => !activeStats.includes(s)) || 'NAT';
+                            activeStats.push(next);
+                            if (activeStats.length === 3) {
+                                const natIdx = activeStats.indexOf('NAT');
+                                if (natIdx !== -1 && natIdx < 2) {
+                                    const ivs = activeStats.filter((s) => s !== 'NAT');
+                                    activeStats = [ivs[0], ivs[1], 'NAT'];
+                                }
+                            }
+                            treeData = createBlankTreeForCurrentStats();
+                            renderStatSelectorBar();
+                            renderTree();
+                            requestAnimationFrame(fitToScreen);
+                        } else if (action === 'remove-stat' && activeStats.length > 1) {
+                            activeStats.splice(Number(btn.dataset.idx), 1);
+                            treeData = createBlankTreeForCurrentStats();
+                            renderStatSelectorBar();
+                            renderTree();
+                            requestAnimationFrame(fitToScreen);
+                        } else if (action === 'open-quick') {
+                            setViewMode(true);
+                        }
+                    });
+                }
+
+                const treeContainer = document.getElementById('treeContainer');
+                if (treeContainer) {
+                    // Delegated nickname persistence without re-render
+                    treeContainer.addEventListener('input', (e) => {
+                        const el = e.target;
+                        if (el && el.dataset && el.dataset.nicknameNode) {
+                            nodeNicknames[el.dataset.nicknameNode] = el.value;
+                        }
+                    });
+
+                    treeContainer.addEventListener('change', (e) => {
+                        const el = e.target;
+                        if (!el || !el.dataset) return;
+                        if (el.dataset.action === 'price-input') {
+                            const node = findNodeById(treeData, el.dataset.nodeId);
+                            if (!node) return;
+                            const trimmed = String(el.value).trim();
+                            node[el.dataset.field] = trimmed === '' ? null : Number(trimmed);
+                            renderTree();
+                        } else if (el.dataset.action === 'toggle-checked') {
+                            const node = findNodeById(treeData, el.dataset.nodeId);
+                            if (!node) return;
+                            node.checked = Boolean(el.checked);
+                            renderTree();
+                        }
+                    });
+
+                    treeContainer.addEventListener('click', (e) => {
+                        const btn = e.target.closest('button[data-action="toggle-expand"]');
+                        if (!btn) return;
+                        const node = findNodeById(treeData, btn.dataset.nodeId);
+                        if (!node) return;
+                        node.expanded = !node.expanded;
+                        renderTree();
+                    });
+                }
+
+                const setBraceMode = (useBP) => {
+                    if (costSettings.braceBP === useBP) return;
+                    costSettings.braceBP = useBP;
+                    syncCostStripUI();
+                    if (isQuickMode) renderQuickEstimator();
+                    else renderTree();
+                };
+                const btnBraceYen = document.getElementById('btnBraceYen');
+                const btnBraceBp = document.getElementById('btnBraceBp');
+                const qpBraceYen = document.getElementById('qpBraceYen');
+                const qpBraceBp = document.getElementById('qpBraceBp');
+                if (btnBraceYen) btnBraceYen.addEventListener('click', () => setBraceMode(false));
+                if (btnBraceBp) btnBraceBp.addEventListener('click', () => setBraceMode(true));
+                if (qpBraceYen) qpBraceYen.addEventListener('click', () => setBraceMode(false));
+                if (qpBraceBp) qpBraceBp.addEventListener('click', () => setBraceMode(true));
+
+                const bindCostInput = (id, key) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.addEventListener('input', () => {
+                        const n = Number(el.value);
+                        costSettings[key] = (isNaN(n) || n < 0) ? 0 : n;
+                        syncCostStripUI();
+                        if (isQuickMode) renderQuickEstimator();
+                        else renderTree();
+                    });
+                };
+                bindCostInput('costTargetGender', 'targetGender');
+                bindCostInput('costEverstone', 'everstone');
+                bindCostInput('qpGender', 'targetGender');
+                bindCostInput('qpEverstone', 'everstone');
+
+                // Help Modal Events
+                const btnOpenHelp = document.getElementById('btnOpenHelp');
+                const btnCloseHelp = document.getElementById('btnCloseHelp');
+                const btnCloseHelpX = document.getElementById('btnCloseHelpX');
+                const helpModal = document.getElementById('helpModal');
+                if (btnOpenHelp) btnOpenHelp.addEventListener('click', openHelpModal);
+                if (btnCloseHelp) btnCloseHelp.addEventListener('click', closeHelpModal);
+                if (btnCloseHelpX) btnCloseHelpX.addEventListener('click', closeHelpModal);
+                const btnLoadExample = document.getElementById('btnLoadExample');
+                if (btnLoadExample) btnLoadExample.addEventListener('click', loadExampleData);
+
+                // Theme & Colorblind Modal Events
+                const btnOpenTheme = document.getElementById('btnOpenTheme');
+                const btnCloseTheme = document.getElementById('btnCloseTheme');
+                const btnCloseThemeX = document.getElementById('btnCloseThemeX');
+                const themeModal = document.getElementById('themeModal');
+                const toggleColorblind = document.getElementById('toggleColorblind');
+
+                function applyColorblindState(cb) {
+                    const root = document.documentElement;
+                    root.classList.remove('light');
+                    root.classList.add('dark');
+                    if (cb) root.classList.add('cb-mode');
+                    else root.classList.remove('cb-mode');
+
+                    if (toggleColorblind) toggleColorblind.checked = Boolean(cb);
+                    try {
+                        localStorage.setItem('pmmo_cb', cb ? '1' : '0');
+                    } catch (e) {}
+                    if (!isQuickMode) drawConnectors();
+                }
+
+                const openThemeModal = () => { if (themeModal) themeModal.classList.remove('hidden'); };
+                const closeThemeModal = () => { if (themeModal) themeModal.classList.add('hidden'); };
+
+                if (btnOpenTheme) btnOpenTheme.addEventListener('click', openThemeModal);
+                if (btnCloseTheme) btnCloseTheme.addEventListener('click', closeThemeModal);
+                if (btnCloseThemeX) btnCloseThemeX.addEventListener('click', closeThemeModal);
+                if (themeModal) {
+                    themeModal.addEventListener('click', (e) => {
+                        if (e.target === themeModal) closeThemeModal();
+                    });
+                }
+                if (toggleColorblind) toggleColorblind.addEventListener('change', () => {
+                    applyColorblindState(toggleColorblind.checked);
+                });
+
+                try {
+                    const savedCB = localStorage.getItem('pmmo_cb') === '1';
+                    applyColorblindState(savedCB);
+                } catch (e) {
+                    applyColorblindState(false);
+                }
+                if (helpModal) {
+                    helpModal.addEventListener('click', (e) => {
+                        if (e.target === helpModal) closeHelpModal();
+                    });
+                }
+                const btnOpenHowTo = document.getElementById('btnOpenHowTo');
+                const btnCloseHowTo = document.getElementById('btnCloseHowTo');
+                const btnCloseHowToX = document.getElementById('btnCloseHowToX');
+                const howToModal = document.getElementById('howToModal');
+                const openHowToModal = () => { if (howToModal) howToModal.classList.remove('hidden'); };
+                const closeHowToModal = () => { if (howToModal) howToModal.classList.add('hidden'); };
+                if (btnOpenHowTo) btnOpenHowTo.addEventListener('click', openHowToModal);
+                if (btnCloseHowTo) btnCloseHowTo.addEventListener('click', closeHowToModal);
+                if (btnCloseHowToX) btnCloseHowToX.addEventListener('click', closeHowToModal);
+                if (howToModal) {
+                    howToModal.addEventListener('click', (e) => {
+                        if (e.target === howToModal) closeHowToModal();
+                    });
+                }
+
+                window.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        if (helpModal && !helpModal.classList.contains('hidden')) closeHelpModal();
+                        if (howToModal && !howToModal.classList.contains('hidden')) closeHowToModal();
+                    }
+                });
+
+                const quickView = document.getElementById('quickView');
+                if (quickView) {
+                    quickView.addEventListener('click', (e) => {
+                        const btn = e.target.closest('button[data-action="quick-stat"]');
+                        if (!btn) return;
+                        const stat = btn.dataset.stat;
+                        const idx = quickState.stats.indexOf(stat);
+                        if (idx >= 0) {
+                            if (quickState.stats.length <= 4) return;
+                            quickState.stats.splice(idx, 1);
+                        } else {
+                            if (quickState.stats.length >= 7) return;
+                            quickState.stats.push(stat);
+                        }
+                        renderQuickEstimator();
+                    });
+
+                    quickView.addEventListener('change', (e) => {
+                        const el = e.target;
+                        if (el && el.dataset && el.dataset.action === 'quick-buy') {
+                            const trimmed = String(el.value).trim();
+                            if (trimmed === '') delete quickState.gtlBuys[el.dataset.tier];
+                            else {
+                                const num = Number(trimmed);
+                                quickState.gtlBuys[el.dataset.tier] = (isNaN(num) || num < 0) ? null : num;
+                            }
+                            renderQuickEstimator();
+                        }
+                    });
+                }
+
+                [['qpTarget', 'target1'], ['qpEgg', 'egg1'], ['qpDitto', 'ditto1']].forEach(([id, key]) => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('input', () => {
+                            const n = Number(el.value);
+                            quickState.prices[key] = (isNaN(n) || n < 0) ? 0 : n;
+                            renderQuickEstimator();
+                        });
+                    }
+                });
+
+                // Background panning
+                const vp = document.getElementById('viewport');
+                if (vp) {
+                    let isPanning = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
+                    vp.addEventListener('mousedown', (e) => {
+                        if (isQuickMode || e.target.closest('.node-card')) return;
+                        isPanning = true; startX = e.clientX; startY = e.clientY;
+                        scrollL = vp.scrollLeft; scrollT = vp.scrollTop;
+                    });
+                    window.addEventListener('mousemove', (e) => {
+                        if (!isPanning) return;
+                        vp.scrollLeft = scrollL - (e.clientX - startX);
+                        vp.scrollTop = scrollT - (e.clientY - startY);
+                    });
+                    window.addEventListener('mouseup', () => { isPanning = false; });
+
+                    vp.addEventListener('wheel', (e) => {
+                        if (!isQuickMode && (e.ctrlKey || e.metaKey)) {
+                            e.preventDefault();
+                            applyZoom(currentZoom + (e.deltaY < 0 ? 0.1 : -0.1));
+                        }
+                    }, { passive: false });
+                }
+
+                const btnToggleQuick = document.getElementById('btnToggleQuick');
+                const btnZoomIn = document.getElementById('btnZoomIn');
+                const btnZoomOut = document.getElementById('btnZoomOut');
+                const btnZoomFit = document.getElementById('btnZoomFit');
+                const btnReset = document.getElementById('btnReset');
+                const btnNewBlank = document.getElementById('btnNewBlank');
+
+                if (btnToggleQuick) btnToggleQuick.addEventListener('click', () => setViewMode(!isQuickMode));
+                if (btnZoomIn) btnZoomIn.addEventListener('click', () => applyZoom(currentZoom + 0.1));
+                if (btnZoomOut) btnZoomOut.addEventListener('click', () => applyZoom(currentZoom - 0.1));
+                if (btnZoomFit) btnZoomFit.addEventListener('click', fitToScreen);
+
+                if (btnReset) {
+                    btnReset.addEventListener('click', () => {
+                        if (isQuickMode) {
+                            renderQuickEstimator();
+                        } else {
+                            nodeOffsets = {};
+                            renderTree();
+                            requestAnimationFrame(fitToScreen);
+                        }
+                    });
+                }
+
+                if (btnNewBlank) {
+                    btnNewBlank.addEventListener('click', () => {
+                        if (isQuickMode) {
+                            quickState.gtlBuys = {};
+                            renderQuickEstimator();
+                        } else {
+                            treeData = createBlankTreeForCurrentStats();
+                            renderStatSelectorBar();
+                            renderTree();
+                            requestAnimationFrame(fitToScreen);
+                        }
+                    });
+                }
+
+                window.addEventListener('resize', drawConnectors);
+
+                // Initial render + auto-fit on load
+                renderStatSelectorBar();
+                syncCostStripUI();
+                syncQuickBaseInputs();
+                renderTree();
+                requestAnimationFrame(() => {
+                    fitToScreen();
+                    setTimeout(fitToScreen, 60);
+                });
+                window.addEventListener('load', () => {
+                    if (!isQuickMode) fitToScreen();
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
