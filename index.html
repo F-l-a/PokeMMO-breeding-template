@@ -13,10 +13,7 @@
     <meta property="og:title" content="PokeMMO Breeding Template">
     <meta property="og:description" content="Interactive PokeMMO breeding tree and cost optimizer by FlaProGmr">
     <meta property="og:site_name" content="PokeMMO Breeding Template">
-    <!-- Replace with your hosted absolute URL once deployed -->
     <meta property="og:url" content="https://f-l-a.github.io/PokeMMO-breeding-template/">
-    <!-- Optional: add a 1200x630 PNG in the repo and uncomment og:image below -->
-    <!-- <meta property="og:image" content="https://f-l-a.github.io/PokeMMO-breeding-template/preview.png"> -->
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image">
@@ -27,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- 5. THEME & ACCESSIBILITY MODAL -->
+    <!-- Theme & Accessibility Modal -->
     <div id="themeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
         <div id="themeModalCard" class="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#151e31] shadow-2xl p-5 flex flex-col gap-4 text-slate-200">
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
@@ -36,7 +33,6 @@
             </div>
 
             <div class="flex flex-col gap-3 text-xs">
-
                 <section class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3 flex flex-col gap-2">
                     <h3 class="font-bold text-sky-300 uppercase tracking-wide text-[11px]">Colorblind Mode</h3>
                     <p class="text-[11px] text-slate-400">Switches status colors to a high-contrast <strong class="text-sky-300">Blue / Orange</strong> palette.</p>
@@ -144,7 +140,7 @@
         ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 
-        /* Theme button high-visibility color (accessible in all CVD types & light/dark) */
+        /* Theme button high-visibility color */
         .btn-theme-palette {
             background-color: #facc15;
             color: #0f172a;
@@ -210,7 +206,7 @@
                     <span class="text-[9px] sm:text-[10px] text-slate-400 font-bold">k</span>
                 </label>
 
-                <!-- Help modal trigger matching amber '+' style -->
+                <!-- Help modal trigger -->
                 <button id="btnOpenHelp" type="button" title="Breeding & GTL Guide"
                     class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-sm font-bold flex items-center justify-center leading-none transition shrink-0">
                     ?
@@ -226,19 +222,30 @@
         </div>
     </header>
 
-    <!-- 2. MIDDLE VIEWPORT WRAPPER (keeps floating controls strictly inside canvas area) -->
+    <!-- 2. MIDDLE VIEWPORT WRAPPER -->
     <div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
-        <!-- Floating Reset / New Controls (Top-Right inside canvas) -->
-        <div id="canvasActionControls" class="absolute top-3 right-3 z-30 flex items-center gap-1.5 bg-[#151e31]/95 backdrop-blur-md border border-slate-700 rounded-xl p-1 shadow-xl">
-            <button id="btnReset" type="button" title="Reset card positions and fit view" class="px-2.5 sm:px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold border border-slate-600 transition">
-                Reset
-            </button>
-            <button id="btnNewBlank" type="button" title="Clear all prices and nicknames" class="px-2.5 sm:px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold border border-emerald-500 transition">
-                New
-            </button>
+        <!-- Floating Reset / New + Import / Export JSON Controls -->
+        <div id="canvasActionControls" class="absolute top-3 right-3 z-30 flex flex-col gap-1.5 bg-[#151e31]/95 backdrop-blur-md border border-slate-700 rounded-xl p-1.5 shadow-xl">
+            <div class="flex items-center gap-1.5">
+                <button id="btnReset" type="button" title="Reset card positions and fit view" class="flex-1 px-2.5 sm:px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold border border-slate-600 transition">
+                    Reset
+                </button>
+                <button id="btnNewBlank" type="button" title="Clear all prices and nicknames" class="flex-1 px-2.5 sm:px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold border border-emerald-500 transition">
+                    New
+                </button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-700/70">
+                <button id="btnExportJson" type="button" title="Export diagram as JSON" class="flex-1 px-2.5 sm:px-3 py-1 rounded-lg bg-sky-600/90 hover:bg-sky-500 text-white text-[11px] font-semibold border border-sky-500/80 transition whitespace-nowrap">
+                    Export
+                </button>
+                <button id="btnImportJson" type="button" title="Import diagram from JSON" class="flex-1 px-2.5 sm:px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-[11px] font-semibold border border-amber-500/40 transition whitespace-nowrap">
+                    Import
+                </button>
+                <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+            </div>
         </div>
 
-        <!-- Floating Theme + Zoom Controls (Bottom-Right inside canvas) -->
+        <!-- Floating Theme + Zoom Controls -->
         <div id="themeZoomWrap" class="absolute bottom-3 right-3 z-30 flex items-center gap-2">
             <button id="btnOpenHowTo" type="button" title="How to use the planner"
                 class="h-9 px-3 rounded-xl bg-[#151e31]/95 hover:bg-slate-700 text-amber-300 text-xs font-extrabold border border-slate-700 shadow-xl transition whitespace-nowrap shrink-0">
@@ -260,7 +267,6 @@
 
         <!-- Scrollable Main Viewport -->
         <main id="viewport" class="relative flex-1 min-h-0 overflow-auto cursor-grab active:cursor-grabbing" style="-webkit-overflow-scrolling: touch;">
-            <!-- Scaled Sizer so scrollbars match visible diagram bounds -->
             <div id="canvasSizer" class="relative overflow-visible">
                 <div id="canvasWrapper" style="transform-origin: top left;" class="relative w-max min-w-max min-h-max p-12 flex items-center justify-center">
                     <svg id="connectorsSvg" class="absolute inset-0 pointer-events-none z-0"></svg>
@@ -341,7 +347,7 @@
         <div id="footerSummary" class="font-semibold text-slate-300">Breeding Template by <span class="text-amber-300">FlaProGmr</span></div>
     </footer>
 
-    <!-- 4. ENGLISH HELP MODAL -->
+    <!-- 4. HELP MODAL -->
     <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
         <div id="helpModalCard" class="w-full max-w-xl max-h-[85dvh] overflow-y-auto rounded-2xl border border-slate-700 bg-[#151e31] shadow-2xl p-5 flex flex-col gap-4 text-slate-200">
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
@@ -353,7 +359,7 @@
                 <section class="rounded-xl bg-[#0b1220]/90 border border-slate-700/70 p-3 flex flex-col gap-1.5">
                     <h3 class="font-bold text-amber-300 uppercase tracking-wide text-[11px]">Breeding Costs</h3>
                     <p><strong class="text-white">Female</strong>: Cost to pick the target gender on breeds (default <code class="text-amber-300">5k</code>). If paired with a Ditto, the target gender fee is waived (0k).</p>
-                    <p><strong class="text-white">Brace</strong>: Item used to pass down an IV (31) during breeding. Can be paid in <strong class="text-rose-300">¥ (10k)</strong> or <strong class="text-emerald-300">BP (750 BP)</strong>. BP are considered worthless to simplify the calculation, even tho <a href="https://c4vv.github.io/BattlePointsItemValue/" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline hover:text-sky-300">they are not</a> (for reference, Braces have a conversion rate of ~13.3 BP/¥k, i.e., 750 BP / 10,000¥ ≈ 0.075 BP/¥ or 13.3 ¥/BP).</p>
+                    <p><strong class="text-white">Brace</strong>: Item used to pass down an IV (31) during breeding. Can be paid in <strong class="text-rose-300">¥ (10k)</strong> or <strong class="text-emerald-300">BP (750 BP)</strong>.</p>
                     <p><strong class="text-white">Everstone</strong>: Item used to pass down Nature from the parent holding it (default <code class="text-rose-300">5k</code>).</p>
                 </section>
 
@@ -368,7 +374,6 @@
                     <p><strong class="text-emerald-400">Target Specie (Male / Female)</strong>: Male or female pokemon of the desired species.</p>
                     <p><strong class="text-amber-300">Egg (Egg_M / Egg_F)</strong>: Male or female breeder from a compatible egg group.</p>
                     <p><strong class="text-blue-300">Ditto (Ditto)</strong>: Wildcard that can always breed with other pokemon.</p>
-                    <p><strong class="text-amber-300">(IV1 / IV2)</strong>: Means <strong class="text-white">IV1 or IV2</strong> (a breeder with either IV1 or IV2).</p>
                 </section>
             </div>
 
@@ -379,8 +384,7 @@
         </div>
     </div>
 
-
-    <!-- 4b. HOW TO MODAL -->
+    <!-- HOW TO MODAL -->
     <div id="howToModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="howToModalTitle">
         <div id="howToModalCard" class="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-2xl border border-slate-700 bg-[#151e31] shadow-2xl p-5 flex flex-col gap-4 text-slate-200">
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
@@ -419,6 +423,35 @@
             const ALL_STAT_OPTIONS = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE', 'NAT'];
             const BRACE_BP_COST = 750;
 
+            const GENDER_VALIDITY_TABLE = {
+                M:    { F: true,  D: true,  EggM: false, EggF: false, M: false },
+                F:    { M: true,  EggM: true, D: true,  EggF: false, F: false },
+                D:    { M: true,  F: true,  EggM: true,  EggF: true,  D: false },
+                EggM: { F: true,  EggF: true, D: true,  M: false,  EggM: false },
+                EggF: { EggM: true, D: true, M: false,  F: false,  EggF: false }
+            };
+
+            function hasDittoPartnerInSolution(node) {
+                if (!node || !node._calc || !node._calc.bestBuild) return false;
+                const p1Choice = node._calc.bestBuild.p1Choice;
+                if (p1Choice && p1Choice.type === 'D') return true;
+                const p1 = node.parents && node.parents[1];
+                if (p1 && p1.checked && p1._calc && p1._calc.action === 'BUY' && p1._calc.buyType === 'D') {
+                    return true;
+                }
+                return false;
+            }
+
+            function getRolledGender(node) {
+                const v = node && node.rolledGender;
+                return (v === 'M' || v === 'F') ? v : 'none';
+            }
+
+            function isGenderComboValid(typeA, typeB) {
+                const row = GENDER_VALIDITY_TABLE[typeA];
+                return Boolean(row && row[typeB]);
+            }
+
             let currentZoom = 1;
             let activeStats = ['ATK', 'SPE', 'NAT'];
             let nodeOffsets = {};
@@ -431,10 +464,16 @@
                 everstone: 5
             };
 
+            function showToast(msg) {
+                const footer = document.getElementById('footerSummary');
+                if (!footer) return;
+                const prev = footer.innerHTML;
+                footer.innerHTML = `<span class="text-amber-300 font-bold">${msg}</span>`;
+                setTimeout(() => { footer.innerHTML = prev; }, 3500);
+            }
+
             function clearNicknames() {
-                Object.keys(nodeNicknames).forEach((k) => {
-                    delete nodeNicknames[k];
-                });
+                Object.keys(nodeNicknames).forEach((k) => delete nodeNicknames[k]);
             }
 
             function getBraceCost() {
@@ -461,7 +500,6 @@
                 return val !== null && val !== undefined && val !== '' && !isNaN(Number(val)) && Number(val) >= 0;
             }
 
-            // Tree Builders (1, 2, or 3 stats)
             function createDefault1StatTree() {
                 const s1 = activeStats[0] || 'ATK';
                 return {
@@ -525,6 +563,7 @@
                     });
                     node.expanded = false;
                     node.checked = false;
+                    node.rolledGender = 'none';
                     if (node.parents) node.parents.forEach(clearNode);
                 };
                 clearNode(t);
@@ -574,7 +613,6 @@
                 return null;
             }
 
-            // Render Pill 1: Stat Selector Bar
             function renderStatSelectorBar() {
                 const bar = document.getElementById('stat-selector-bar');
                 if (!bar) return;
@@ -611,7 +649,6 @@
                 bar.innerHTML = pillsHtml + addBtnHtml;
             }
 
-            // Sync Cost Settings UI across Header & Quick View
             function syncCostStripUI() {
                 const setVal = (id, v) => {
                     const el = document.getElementById(id);
@@ -640,7 +677,6 @@
                 applySegStyle(document.getElementById('qpBraceYen'), document.getElementById('qpBraceBp'));
             }
 
-            // Cost Calculations
             function computeTreeTotalBP(node) {
                 if (!node || !costSettings.braceBP || node._isNeeded === false) return 0;
                 const forced = node._forcedChoice;
@@ -704,66 +740,139 @@
                 }
 
                 let bestBuild = null;
+                let globalBuildCost = null;
+
                 if (node.expanded && node.parents && node.parents.length === 2) {
                     const p0 = node.parents[0];
                     const p1 = node.parents[1];
                     computeNodeCosts(p0);
                     computeNodeCosts(p1);
 
-                    // Target vs Ditto waives Target female gender fee (0k)
-                    if (node.isGoal && p0.isTargetLine && p1._calc && p1._calc.action === 'BUY' && p1._calc.buyType === 'D') {
-                        p0._partnerIsDitto = true;
-                        if (p0._calc && p0._calc.bestBuild && p0._calc.bestBuild.genderCost > 0) {
-                            p0._calc.bestBuild.total -= p0._calc.bestBuild.genderCost;
-                            p0._calc.bestBuild.genderCost = 0;
-                            if (p0._calc.action === 'BUILD' || (p0._calc.bestBuy && p0._calc.bestBuild.total <= p0._calc.bestBuy.cost)) {
-                                p0._calc.action = 'BUILD';
-                                p0._calc.bestCost = p0._calc.bestBuild.total;
-                            }
-                        }
-                    } else if (node.isGoal && p0.isTargetLine) {
+                    if (node.isGoal && p0.isTargetLine) {
                         p0._partnerIsDitto = false;
                     }
 
-                    const p0Opts = getDirectBuyOptions(p0).map((o) => ({ ...o, source: 'BUY' }));
-                    if (p0._calc && p0._calc.bestBuild) {
-                        const type = (p0.isTargetLine || p0.is1StatTarget) ? 'F' : 'EggM';
-                        p0Opts.push({ type, cost: p0._calc.bestBuild.total, field: null, source: 'BUILD' });
-                    }
+                    // Declare p0Rolled before p0BuildType to avoid TDZ ReferenceError
+                    const p0Rolled = getRolledGender(p0);
+                    const p0BuildType = (p0.isTargetLine || p0.is1StatTarget)
+                        ? (p0Rolled === 'M' ? 'M' : 'F')
+                        : 'EggM';
+                    const buildP0Opts = (p0._calc && p0._calc.bestBuild)
+                        ? [{
+                            type: p0BuildType,
+                            cost: p0._calc.bestBuild.total,
+                            field: null,
+                            source: 'BUILD',
+                            usedDittoParent: Boolean(p0._calc.bestBuild.p1Choice && p0._calc.bestBuild.p1Choice.type === 'D')
+                        }]
+                        : [];
 
-                    const p1Opts = getDirectBuyOptions(p1).map((o) => ({ ...o, source: 'BUY' }));
-                    if (p1._calc && p1._calc.bestBuild) {
-                        const type = (p1.isTargetLine || p1.is1StatTarget) ? 'F' : 'EggM';
-                        p1Opts.push({ type, cost: p1._calc.bestBuild.total, field: null, source: 'BUILD' });
+                    const buildP1Opts = (p1._calc && p1._calc.bestBuild)
+                        ? [{
+                            type: (p1.isTargetLine || p1.is1StatTarget) ? 'F' : 'EggM',
+                            cost: p1._calc.bestBuild.total,
+                            field: null,
+                            source: 'BUILD'
+                        }]
+                        : [];
+
+                    const allP0Opts = getDirectBuyOptions(p0).map((o) => ({ ...o, source: 'BUY' })).concat(buildP0Opts);
+                    const allP1Opts = getDirectBuyOptions(p1).map((o) => ({ ...o, source: 'BUY' })).concat(buildP1Opts);
+
+                    // Both 'M' and 'not rolled yet' keep Ditto eligible; only 'F' unlocks Egg_M lock
+                    const p0LockedToRolledM = Boolean(p0.isTargetLine && p0Rolled !== 'F');
+                    const p1LockedToBuy = Boolean(!p0LockedToRolledM && p1.checked && p1._calc && p1._calc.action === 'BUY' && p1._calc.buyField);
+                    let lockedP1Opt = null;
+                    if (p1LockedToBuy) {
+                        const lockedField = p1._calc.buyField;
+                        const lockedType = (lockedField === 'gtlD' || lockedField === 'altD') ? 'D'
+                            : (lockedField === 'gtlEggM' || lockedField === 'altEggM') ? 'EggM'
+                            : (lockedField === 'gtlEggF' || lockedField === 'altEggF') ? 'EggF'
+                            : p1._calc.buyType;
+                        lockedP1Opt = { type: lockedType, cost: Number(p1[lockedField]), field: lockedField, source: 'BUY' };
                     }
 
                     const mustHaveTarget = Boolean(node.isGoal || node.isTargetLine || node.requireTarget);
                     const baseExtraCost = getToolCost(p0.tool) + getToolCost(p1.tool);
 
-                    for (let i = 0; i < p0Opts.length; i++) {
-                        for (let j = 0; j < p1Opts.length; j++) {
-                            const a = p0Opts[i];
-                            const b = p1Opts[j];
-                            const aIsT = a.type === 'M' || a.type === 'F';
-                            const bIsT = b.type === 'M' || b.type === 'F';
-                            if (mustHaveTarget && !aIsT && !bIsT) continue;
+                    const evaluateCombos = (p1CandidateOpts, enforceLock) => {
+                        let best = null;
+                        for (let i = 0; i < allP0Opts.length; i++) {
+                            for (let j = 0; j < p1CandidateOpts.length; j++) {
+                                const a = allP0Opts[i];
+                                const b = p1CandidateOpts[j];
+                                const aIsT = a.type === 'M' || a.type === 'F';
+                                const bIsT = b.type === 'M' || b.type === 'F';
+                                if (mustHaveTarget && !aIsT && !bIsT) continue;
 
-                            const isValid =
-                                (a.type === 'M' && (b.type === 'F' || b.type === 'D')) ||
-                                (a.type === 'F' && (b.type === 'M' || b.type === 'EggM' || b.type === 'D')) ||
-                                (a.type === 'D' && (b.type === 'M' || b.type === 'F' || b.type === 'EggM' || b.type === 'EggF')) ||
-                                (a.type === 'EggM' && (b.type === 'F' || b.type === 'EggF' || b.type === 'D')) ||
-                                (a.type === 'EggF' && (b.type === 'EggM' || b.type === 'D'));
+                                if (!isGenderComboValid(a.type, b.type)) continue;
+                                if (enforceLock && p1LockedToBuy && b.source !== 'BUY') continue;
 
-                            if (!isValid) continue;
+                                const allowEggMFromRoll = p0Rolled === 'F';
 
-                            let genderCost = 0;
-                            if (!node.isGoal) genderCost = node.isTargetLine ? costSettings.targetGender : 5;
+                                // Il costo del genere si applica al nodo figlio (se non è GOAL).
+                                // Non viene MAI azzerato se il partner del genitore è un Ditto.
+                                let genderCost = 0;
+                                if (!node.isGoal) genderCost = node.isTargetLine ? costSettings.targetGender : 5;
 
-                            const total = a.cost + b.cost + baseExtraCost + genderCost;
-                            if (!bestBuild || total < bestBuild.total) {
-                                bestBuild = { total, p0Choice: a, p1Choice: b, genderCost };
+                                // L'azzeramento del costo del genere del figlio (p0) avviene SOLO quando
+                                // il figlio stesso ha come partner un Ditto (b.type === 'D') nel GOAL.
+                                let waiveP0Gender = 0;
+                                if (node.isGoal && p0.isTargetLine && (b.type === 'D' || allowEggMFromRoll) && a.source === 'BUILD' && p0._calc && p0._calc.bestBuild && p0._calc.bestBuild.genderCost > 0) {
+                                    waiveP0Gender = p0._calc.bestBuild.genderCost;
+                                }
+
+                                const total = (a.cost - waiveP0Gender) + b.cost + baseExtraCost + genderCost;
+
+                                if (!best || total < best.total) {
+                                    best = {
+                                        total,
+                                        p0Choice: waiveP0Gender > 0 ? { ...a, cost: a.cost - waiveP0Gender } : a,
+                                        p1Choice: b,
+                                        genderCost,
+                                        waivedP0Ditto: waiveP0Gender > 0
+                                    };
+                                }
                             }
+                        }
+                        return best;
+                    };
+
+                    const unlockedBuild = evaluateCombos(allP1Opts, false);
+                    if (p1LockedToBuy && lockedP1Opt) {
+                        const lockedBuild = evaluateCombos([lockedP1Opt], true);
+                        const unlockedP0Cost = unlockedBuild && unlockedBuild.p0Choice ? unlockedBuild.p0Choice.cost : Infinity;
+                        const lockedP0Cost = lockedBuild && lockedBuild.p0Choice ? lockedBuild.p0Choice.cost : Infinity;
+                        if (lockedBuild && lockedP0Cost <= unlockedP0Cost) {
+                            bestBuild = lockedBuild;
+                        } else {
+                            bestBuild = unlockedBuild;
+                        }
+                        globalBuildCost = unlockedBuild ? unlockedBuild.total : (bestBuild ? bestBuild.total : null);
+                    } else {
+                        bestBuild = unlockedBuild;
+                        globalBuildCost = bestBuild ? bestBuild.total : null;
+                    }
+
+                    if (node.isGoal && p0.isTargetLine) {
+                        const p0RolledFinal = getRolledGender(p0);
+                        p0._partnerIsDitto = Boolean(bestBuild && bestBuild.p1Choice && bestBuild.p1Choice.type === 'D');
+                        const waiveGenderFinal = p0._partnerIsDitto || p0RolledFinal !== 'none';
+                        if (waiveGenderFinal && p0._calc && p0._calc.bestBuild && p0._calc.bestBuild.genderCost > 0) {
+                            p0._calc.bestBuild.total -= p0._calc.bestBuild.genderCost;
+                            p0._calc.bestBuild.genderCost = 0;
+                            p0._calc.globalBuildCost = p0._calc.bestBuild.total;
+                        } else if (!waiveGenderFinal && p0._calc && p0._calc.bestBuild && p0._calc.bestBuild.waivedP0Ditto) {
+                            const restoredGender = costSettings.targetGender;
+                            p0._calc.bestBuild.total += restoredGender;
+                            p0._calc.bestBuild.genderCost = restoredGender;
+                            p0._calc.bestBuild.waivedP0Ditto = false;
+                            p0._calc.globalBuildCost = p0._calc.bestBuild.total;
+                        } else if (!waiveGenderFinal && p0._calc && p0._calc.bestBuild && p0._calc.bestBuild.genderCost === 0 && costSettings.targetGender > 0) {
+                            const restoredGender = costSettings.targetGender;
+                            p0._calc.bestBuild.total += restoredGender;
+                            p0._calc.bestBuild.genderCost = restoredGender;
+                            p0._calc.globalBuildCost = p0._calc.bestBuild.total;
                         }
                     }
                 }
@@ -791,13 +900,15 @@
                     buyType: bestBuy ? bestBuy.type : null,
                     buyCost: bestBuy ? bestBuy.cost : null,
                     buyField: bestBuy ? bestBuy.field : null,
-                    bestBuild
+                    bestBuild,
+                    globalBuildCost
                 };
             }
 
             function markActiveUsage(node, isNeeded, forcedChoice) {
                 node._isNeeded = isNeeded;
                 node._forcedChoice = forcedChoice || null;
+                node._usedField = null;
 
                 if (!isNeeded) {
                     if (node.parents) node.parents.forEach((p) => markActiveUsage(p, false, null));
@@ -808,9 +919,35 @@
                     ? forcedChoice.source === 'BUILD'
                     : Boolean(node._calc && node._calc.action === 'BUILD');
 
+                if (!useBuild) {
+                    const buyField = (forcedChoice && forcedChoice.source === 'BUY')
+                        ? forcedChoice.field
+                        : (node._calc ? node._calc.buyField : null);
+                    node._usedField = buyField || null;
+                } else {
+                    node._usedField = null;
+                }
+
                 if (useBuild && node._calc && node._calc.bestBuild && node.parents && node.parents.length === 2) {
-                    markActiveUsage(node.parents[0], true, node._calc.bestBuild.p0Choice);
-                    markActiveUsage(node.parents[1], true, node._calc.bestBuild.p1Choice);
+                    const p0 = node.parents[0];
+                    const p1 = node.parents[1];
+                    const p0Choice = node._calc.bestBuild.p0Choice;
+                    let p1Choice = node._calc.bestBuild.p1Choice;
+                    if (p1.checked && p1._calc && p1._calc.action === 'BUY' && p1._calc.buyField) {
+                        const field = p1._calc.buyField;
+                        const type = (field === 'gtlD' || field === 'altD') ? 'D'
+                            : (field === 'gtlEggM' || field === 'altEggM') ? 'EggM'
+                            : (field === 'gtlEggF' || field === 'altEggF') ? 'EggF'
+                            : p1._calc.buyType;
+                        const p0RolledMark = getRolledGender(p0);
+                        const p0BuildUsesDittoMark = Boolean(p0._calc && p0._calc.bestBuild && p0._calc.bestBuild.p1Choice && p0._calc.bestBuild.p1Choice.type === 'D');
+                        const isGoalDittoMarkInvalid = Boolean(node.isGoal && p0.isTargetLine && type !== 'D' && p0BuildUsesDittoMark && p0RolledMark !== 'F');
+                        if (!isGoalDittoMarkInvalid && p0Choice && isGenderComboValid(p0Choice.type, type)) {
+                            p1Choice = { type, cost: p1._calc.buyCost, field, source: 'BUY' };
+                        }
+                    }
+                    markActiveUsage(p0, true, p0Choice);
+                    markActiveUsage(p1, true, p1Choice);
                 } else if (node.parents) {
                     node.parents.forEach((p) => markActiveUsage(p, false, null));
                 }
@@ -839,7 +976,7 @@
                 const isBuild = isNeeded && (forced ? forced.source === 'BUILD' : calc.action === 'BUILD');
                 const isBuy = isNeeded && !isBuild && (forced ? forced.source === 'BUY' : calc.action === 'BUY');
 
-                const activeField = isBuy ? (forced ? forced.field : calc.buyField) : null;
+                const activeField = isNeeded ? (node._usedField || (isBuy ? (forced ? forced.field : calc.buyField) : null)) : null;
                 const activeType = isBuy ? (forced ? forced.type : calc.buyType) : null;
                 const activeCost = isBuy ? (forced ? forced.cost : calc.buyCost) : null;
 
@@ -860,8 +997,11 @@
                 }
 
                 const hasParents = node.parents && node.parents.length === 2;
-                const buildTextHtml = (hasParents && isNeeded && calc.bestBuild)
-                    ? `<span class="text-[11px] font-semibold text-slate-400">Build: ${fmtBuildCost(calc.bestBuild.total, buildBp)}</span>`
+                const displayBuildTotal = (calc.globalBuildCost !== null && calc.globalBuildCost !== undefined)
+                    ? calc.globalBuildCost
+                    : (calc.bestBuild ? calc.bestBuild.total : null);
+                const buildTextHtml = (hasParents && displayBuildTotal !== null)
+                    ? `<span class="text-[11px] font-semibold text-slate-400">Build: ${fmtBuildCost(displayBuildTotal, buildBp)}</span>`
                     : '';
 
                 const showTarget = Boolean(node.isGoal || node.isTargetLine || node.is1StatTarget);
@@ -931,19 +1071,54 @@
                     </div>
                 `;
 
+                const hasDittoPartner = Boolean(
+                    hasParents && node.isTargetLine && node._partnerIsDitto
+                );
+                const rolledState = getRolledGender(node);
+                const isRolledFree = rolledState !== 'none';
+
+                const effectiveBuildGender = (hasParents && calc.bestBuild) ? calc.bestBuild.genderCost : null;
                 const autoGenderLabel = node.isGoal
                     ? ''
                     : (node.isTargetLine
-                        ? (node._partnerIsDitto ? 'Random (0k — vs Ditto)' : `Female (+${fmtK(costSettings.targetGender)})`)
+                        ? (hasDittoPartner
+                            ? 'Random (0k — vs Ditto)'
+                            : (isRolledFree
+                                ? `Random (0k — Rolled ${rolledState})`
+                                : `Female (+${fmtK((effectiveBuildGender && effectiveBuildGender > 0) ? effectiveBuildGender : costSettings.targetGender)})`))
                         : 'Male (+5k)');
 
-                const autoGenderClass = (node.isTargetLine && node._partnerIsDitto) ? 'text-emerald-400' : 'text-amber-300';
+                const autoGenderClass = (hasDittoPartner || isRolledFree) ? 'text-emerald-400' : 'text-amber-300';
+                const showRollSwitch = Boolean(hasParents && node.expanded && !node.isGoal && (hasDittoPartner || rolledState !== 'none'));
+                const rollBtnCls = (val, activeCls) => rolledState === val
+                    ? `${activeCls} font-bold`
+                    : 'text-slate-400 hover:text-slate-200';
+                const rollSwitchHtml = showRollSwitch ? `
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0 -mt-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 2.5v6a2 2 0 0 0 2 2h6.5" />
+                                <path d="M9.5 7.5 12.5 10.5 9.5 13.5" />
+                            </svg>
+                            <span>Rolled Gender:</span>
+                        </span>
+                        <div class="inline-flex h-5 rounded-md overflow-hidden border border-slate-600 bg-[#0b1220]">
+                            <button type="button" data-action="set-roll" data-node-id="${node.id}" data-roll="none" title="Not rolled yet (keep Ditto)"
+                                class="px-1.5 h-full flex items-center text-[10px] whitespace-nowrap transition ${rollBtnCls('none', 'bg-slate-600/50 text-slate-100')}">not rolled yet</button>
+                            <button type="button" data-action="set-roll" data-node-id="${node.id}" data-roll="M" title="Rolled Male (keep Ditto)"
+                                class="px-1.5 h-full flex items-center text-[10px] border-l border-slate-600 transition ${rollBtnCls('M', 'bg-sky-500/25 text-sky-300')}">M</button>
+                            <button type="button" data-action="set-roll" data-node-id="${node.id}" data-roll="F" title="Rolled Female (allow EggM)"
+                                class="px-1.5 h-full flex items-center text-[10px] border-l border-slate-600 transition ${rollBtnCls('F', 'bg-emerald-500/25 text-emerald-300')}">F</button>
+                        </div>
+                    </div>
+                ` : '';
 
-                const genderHtml = (hasParents && node.expanded && !node.isGoal && !node.checked) ? `
+                const genderHtml = (hasParents && node.expanded && !node.isGoal && isBuild) ? `
                     <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
                         <span>Gender (auto):</span>
                         <span class="font-semibold ${autoGenderClass}">${autoGenderLabel}</span>
                     </div>
+                    ${rollSwitchHtml}
                 ` : '';
 
                 const expandBtnHtml = (hasParents && !node.checked) ? `
@@ -1047,15 +1222,12 @@
 
                 attachNodeDragHandlers();
 
-
-
                 requestAnimationFrame(() => {
                     drawConnectors();
                     syncSizer();
                 });
             }
 
-            // Unscaled card box relative to #canvasWrapper (immune to CSS transform/zoom/viewport size)
             function getCardBox(el, wrapper) {
                 let x = 0;
                 let y = 0;
@@ -1074,7 +1246,6 @@
                 return { left, top, right: left + width, bottom: top + height, width, height };
             }
 
-            // Compute bounding box of visible nodes & scale canvasSizer cleanly
             function syncSizer() {
                 const sizer = document.getElementById('canvasSizer');
                 const wrapper = document.getElementById('canvasWrapper');
@@ -1097,7 +1268,6 @@
                 sizer.style.height = `${Math.ceil(maxCardBottom * scale)}px`;
             }
 
-            // Dynamic SVG Connectors & Item Pills (only for visible nodes)
             function drawConnectors() {
                 if (isQuickMode) return;
                 const svg = document.getElementById('connectorsSvg');
@@ -1173,7 +1343,8 @@
                     const ty = cR.top + cR.height / 2;
 
                     const isActive = childNode._isNeeded !== false && childNode._calc && childNode._calc.action === 'BUILD';
-                    const isCB = document.documentElement.classList.contains('cb-mode'); const strokeColor = isActive ? (isCB ? '#0072B2' : '#10b981') : '#64748b';
+                    const isCB = document.documentElement.classList.contains('cb-mode');
+                    const strokeColor = isActive ? (isCB ? '#0072B2' : '#10b981') : '#64748b';
                     const strokeWidth = isActive ? '2.5' : '1.8';
 
                     const p0R = getCardBox(p0El, wrapper);
@@ -1215,7 +1386,9 @@
                         const labelText = p.tool === 'brace'
                             ? (costSettings.braceBP ? `${BRACE_BP_COST} BP Brace` : `+${cost}k Brace`)
                             : `+${fmtK(cost)} ${getToolShortName(p.tool)}`;
-                        const pillColor = (p.tool === 'brace' && costSettings.braceBP) ? (isCB ? ['#0072B2', '#56B4E9'] : ['#10b981', '#34d399']) : (isCB ? ['#D55E00', '#E69F00'] : ['#ef4444', '#f87171']);
+                        const pillColor = (p.tool === 'brace' && costSettings.braceBP)
+                            ? (isCB ? ['#0072B2', '#56B4E9'] : ['#10b981', '#34d399'])
+                            : (isCB ? ['#D55E00', '#E69F00'] : ['#ef4444', '#f87171']);
 
                         const midX = sx + (mergeX - sx) * 0.45;
                         const midY = sy + (ty - sy) * 0.35;
@@ -1234,7 +1407,6 @@
                 syncSizer();
             }
 
-            // Draggable Node Headers (Mouse + Touch), safely ignoring nickname input interactions
             function attachNodeDragHandlers() {
                 document.querySelectorAll('.node-header').forEach((header) => {
                     const card = header.closest('.node-card');
@@ -1291,14 +1463,11 @@
 
                 document.querySelectorAll('input[data-nickname-node]').forEach((input) => {
                     ['mousedown', 'pointerdown', 'touchstart', 'click'].forEach((evtName) => {
-                        input.addEventListener(evtName, (e) => {
-                            e.stopPropagation();
-                        });
+                        input.addEventListener(evtName, (e) => e.stopPropagation());
                     });
                 });
             }
 
-            // Quick 4-7 Stats Estimator
             function syncQuickBaseInputs() {
                 const setVal = (id, v) => {
                     const el = document.getElementById(id);
@@ -1470,11 +1639,9 @@
                         </div>
                         <div class="flex flex-col gap-1.5">${stepsHtml}</div>
                     `;
-
                 }
             }
 
-            // Zoom & Fit Helpers
             let redrawRaf = 0;
             function scheduleRedraw() {
                 if (redrawRaf) cancelAnimationFrame(redrawRaf);
@@ -1509,7 +1676,6 @@
                 applyZoom(Math.min(1, scaleX, scaleY));
             }
 
-            // View Mode Toggle (Tree <-> Quick 4-7)
             function setViewMode(quick) {
                 isQuickMode = quick;
                 const canvasSizer = document.getElementById('canvasSizer');
@@ -1546,7 +1712,6 @@
                 }
             }
 
-            // Help Modal Helpers
             function openHelpModal() {
                 const modal = document.getElementById('helpModal');
                 if (modal) modal.classList.remove('hidden');
@@ -1565,33 +1730,27 @@
                 clearNicknames();
 
                 const t = createDefault3StatTree();
-
-                // GOAL: ATK + SPE + NAT
                 t.gtlM = null;
                 t.gtlF = 100;
                 t.expanded = true;
 
-                // ATK + SPE
                 const pTarget = t.parents[0];
                 pTarget.gtlM = 50;
                 pTarget.gtlF = 47;
                 pTarget.expanded = true;
 
-                // ATK (Target/Egg)
                 const pS1 = pTarget.parents[0];
                 pS1.gtlM = 22;
                 pS1.gtlF = 28;
                 pS1.gtlD = 6;
                 pS1.gtlEggM = 5.7;
 
-                // SPE (Target/Egg)
                 const pS2 = pTarget.parents[1];
                 pS2.gtlM = 20;
                 pS2.gtlF = 28;
                 pS2.gtlD = 6;
                 pS2.gtlEggM = 5.8;
 
-                // NAT + (ATK / SPE)
                 const pNatDual = t.parents[1];
                 pNatDual.gtlD = null;
                 pNatDual.gtlEggM = 35;
@@ -1599,13 +1758,11 @@
                 pNatDual.altEggM = null;
                 pNatDual.expanded = true;
 
-                // NAT
                 const pS3 = pNatDual.parents[0];
                 pS3.gtlD = 6;
                 pS3.gtlEggM = 1.5;
                 pS3.gtlEggF = 1.2;
 
-                // (ATK / SPE)
                 const pDualEgg = pNatDual.parents[1];
                 pDualEgg.gtlD = 6;
                 pDualEgg.gtlEggM = 2;
@@ -1627,7 +1784,6 @@
                 }
             }
 
-            // Event Wiring
             document.addEventListener('DOMContentLoaded', () => {
                 const statBar = document.getElementById('stat-selector-bar');
                 if (statBar) {
@@ -1690,7 +1846,6 @@
 
                 const treeContainer = document.getElementById('treeContainer');
                 if (treeContainer) {
-                    // Delegated nickname persistence without re-render
                     treeContainer.addEventListener('input', (e) => {
                         const el = e.target;
                         if (el && el.dataset && el.dataset.nicknameNode) {
@@ -1716,6 +1871,16 @@
                     });
 
                     treeContainer.addEventListener('click', (e) => {
+                        const rollBtn = e.target.closest('button[data-action="set-roll"]');
+                        if (rollBtn) {
+                            const node = findNodeById(treeData, rollBtn.dataset.nodeId);
+                            if (!node) return;
+                            const nextRoll = rollBtn.dataset.roll || 'none';
+                            node.rolledGender = nextRoll;
+                            node.checked = (nextRoll === 'M' || nextRoll === 'F');
+                            renderTree();
+                            return;
+                        }
                         const btn = e.target.closest('button[data-action="toggle-expand"]');
                         if (!btn) return;
                         const node = findNodeById(treeData, btn.dataset.nodeId);
@@ -1757,7 +1922,6 @@
                 bindCostInput('qpGender', 'targetGender');
                 bindCostInput('qpEverstone', 'everstone');
 
-                // Help Modal Events
                 const btnOpenHelp = document.getElementById('btnOpenHelp');
                 const btnCloseHelp = document.getElementById('btnCloseHelp');
                 const btnCloseHelpX = document.getElementById('btnCloseHelpX');
@@ -1768,7 +1932,6 @@
                 const btnLoadExample = document.getElementById('btnLoadExample');
                 if (btnLoadExample) btnLoadExample.addEventListener('click', loadExampleData);
 
-                // Theme & Colorblind Modal Events
                 const btnOpenTheme = document.getElementById('btnOpenTheme');
                 const btnCloseTheme = document.getElementById('btnCloseTheme');
                 const btnCloseThemeX = document.getElementById('btnCloseThemeX');
@@ -1815,6 +1978,7 @@
                         if (e.target === helpModal) closeHelpModal();
                     });
                 }
+
                 const btnOpenHowTo = document.getElementById('btnOpenHowTo');
                 const btnCloseHowTo = document.getElementById('btnCloseHowTo');
                 const btnCloseHowToX = document.getElementById('btnCloseHowToX');
@@ -1834,6 +1998,7 @@
                     if (e.key === 'Escape') {
                         if (helpModal && !helpModal.classList.contains('hidden')) closeHelpModal();
                         if (howToModal && !howToModal.classList.contains('hidden')) closeHowToModal();
+                        if (themeModal && !themeModal.classList.contains('hidden')) closeThemeModal();
                     }
                 });
 
@@ -1879,7 +2044,6 @@
                     }
                 });
 
-                // Background panning
                 const vp = document.getElementById('viewport');
                 if (vp) {
                     let isPanning = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
@@ -1909,6 +2073,86 @@
                 const btnZoomFit = document.getElementById('btnZoomFit');
                 const btnReset = document.getElementById('btnReset');
                 const btnNewBlank = document.getElementById('btnNewBlank');
+                const btnExportJson = document.getElementById('btnExportJson');
+                const btnImportJson = document.getElementById('btnImportJson');
+                const inputImportJson = document.getElementById('inputImportJson');
+
+                function exportDiagramJson() {
+                    const payload = {
+                        version: 1,
+                        activeStats,
+                        costSettings,
+                        nodeOffsets,
+                        nodeNicknames,
+                        treeData,
+                        quickState
+                    };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const slug = (activeStats || []).join('-').toLowerCase() || 'diagram';
+                    a.href = url;
+                    a.download = `pokemmo-breeding-${slug}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                }
+
+                function importDiagramJson(rawText) {
+                    try {
+                        const data = JSON.parse(rawText);
+                        if (!data || typeof data !== 'object' || !data.treeData) {
+                            showToast('Invalid JSON format: missing treeData.');
+                            return;
+                        }
+                        if (Array.isArray(data.activeStats) && data.activeStats.length >= 1 && data.activeStats.length <= 3) {
+                            activeStats = data.activeStats.slice();
+                        }
+                        if (data.costSettings && typeof data.costSettings === 'object') {
+                            if (typeof data.costSettings.targetGender === 'number') costSettings.targetGender = data.costSettings.targetGender;
+                            if (typeof data.costSettings.braceBP === 'boolean') costSettings.braceBP = data.costSettings.braceBP;
+                            if (typeof data.costSettings.everstone === 'number') costSettings.everstone = data.costSettings.everstone;
+                        }
+                        nodeOffsets = (data.nodeOffsets && typeof data.nodeOffsets === 'object') ? { ...data.nodeOffsets } : {};
+                        clearNicknames();
+                        if (data.nodeNicknames && typeof data.nodeNicknames === 'object') {
+                            Object.keys(data.nodeNicknames).forEach((k) => {
+                                nodeNicknames[k] = String(data.nodeNicknames[k] || '');
+                            });
+                        }
+                        treeData = data.treeData;
+                        if (data.quickState && typeof data.quickState === 'object') {
+                            quickState = data.quickState;
+                        }
+                        syncCostStripUI();
+                        syncQuickBaseInputs();
+                        if (isQuickMode) {
+                            setViewMode(false);
+                        } else {
+                            renderStatSelectorBar();
+                            renderTree();
+                            requestAnimationFrame(fitToScreen);
+                        }
+                    } catch (err) {
+                        showToast('Failed to parse JSON file.');
+                    }
+                }
+
+                if (btnExportJson) btnExportJson.addEventListener('click', exportDiagramJson);
+                if (btnImportJson && inputImportJson) {
+                    btnImportJson.addEventListener('click', () => inputImportJson.click());
+                    inputImportJson.addEventListener('change', (e) => {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            importDiagramJson(String(ev.target.result || ''));
+                            inputImportJson.value = '';
+                        };
+                        reader.readAsText(file);
+                    });
+                }
 
                 if (btnToggleQuick) btnToggleQuick.addEventListener('click', () => setViewMode(!isQuickMode));
                 if (btnZoomIn) btnZoomIn.addEventListener('click', () => applyZoom(currentZoom + 0.1));
@@ -1943,7 +2187,6 @@
 
                 window.addEventListener('resize', scheduleRedraw);
 
-                // Initial render + auto-fit on load
                 renderStatSelectorBar();
                 syncCostStripUI();
                 syncQuickBaseInputs();

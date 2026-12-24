@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "testName": "Modalit\u00e0 2 stat (ATK + SPE) senza NAT",
+  "activeStats": [
+    "ATK",
+    "SPE"
+  ],
+  "costSettings": {
+    "targetGender": 5,
+    "braceBP": false,
+    "everstone": 5
+  },
+  "nodeOffsets": {},
+  "nodeNicknames": {},
+  "treeData": {
+    "id": "goal",
+    "role": "goal2",
+    "isGoal": true,
+    "isTargetLine": true,
+    "requireTarget": true,
+    "gtlM": null,
+    "gtlF": 60,
+    "tool": "none",
+    "expanded": true,
+    "checked": false,
+    "parents": [
+      {
+        "id": "p_s1",
+        "role": "s1_base",
+        "isGoal": false,
+        "is1StatTarget": true,
+        "gtlM": 10,
+        "gtlF": 20,
+        "gtlD": 6,
+        "gtlEggM": 3,
+        "tool": "brace",
+        "expanded": false,
+        "checked": false,
+        "parents": []
+      },
+      {
+        "id": "p_s2",
+        "role": "s2_base",
+        "isGoal": false,
+        "is1StatTarget": true,
+        "gtlM": 12,
+        "gtlF": 22,
+        "gtlD": 6,
+        "gtlEggM": 4,
+        "tool": "brace",
+        "expanded": false,
+        "checked": false,
+        "parents": []
+      }
+    ]
+  }
+}

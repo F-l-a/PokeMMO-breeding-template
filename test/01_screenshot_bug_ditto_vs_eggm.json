@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "testName": "Caso dallo screenshot: ATK M (8) + SPE D (6) -> NAT+(ATK/SPE) DEVE evidenziare Ditto (6k) e NON EggM (2k)",
+  "activeStats": [
+    "ATK",
+    "SPE",
+    "NAT"
+  ],
+  "costSettings": {
+    "targetGender": 21,
+    "braceBP": false,
+    "everstone": 5
+  },
+  "nodeOffsets": {},
+  "nodeNicknames": {},
+  "treeData": {
+    "id": "goal",
+    "role": "goal3",
+    "isGoal": true,
+    "isTargetLine": true,
+    "requireTarget": true,
+    "gtlM": null,
+    "gtlF": 120,
+    "tool": "none",
+    "expanded": true,
+    "checked": false,
+    "parents": [
+      {
+        "id": "p_target",
+        "role": "target2",
+        "isGoal": false,
+        "isTargetLine": true,
+        "requireTarget": true,
+        "gtlM": 40,
+        "gtlF": 50,
+        "tool": "brace",
+        "expanded": true,
+        "checked": false,
+        "parents": [
+          {
+            "id": "p_s1",
+            "role": "s1_target_egg",
+            "isGoal": false,
+            "is1StatTarget": true,
+            "gtlM": 8,
+            "gtlF": 34,
+            "gtlD": 6,
+            "gtlEggM": 3,
+            "tool": "brace",
+            "expanded": false,
+            "checked": false,
+            "parents": []
+          },
+          {
+            "id": "p_s2",
+            "role": "s2_target_egg",
+            "isGoal": false,
+            "is1StatTarget": true,
+            "gtlM": 10,
+            "gtlF": 23,
+            "gtlD": 6,
+            "gtlEggM": 5,
+            "tool": "brace",
+            "expanded": false,
+            "checked": false,
+            "parents": []
+          }
+        ]
+      },
+      {
+        "id": "p_nat_dual",
+        "role": "nat_dual",
+        "isGoal": false,
+        "isTargetLine": false,
+        "isPartnerOfTarget": true,
+        "isDual": true,
+        "gtlD": 6,
+        "gtlEggM": 2,
+        "altD": 50,
+        "altEggM": null,
+        "tool": "everstone",
+        "expanded": false,
+        "checked": false,
+        "parents": [
+          {
+            "id": "p_s3",
+            "role": "s3_egg",
+            "isGoal": false,
+            "gtlD": 6,
+            "gtlEggM": 1.5,
+            "gtlEggF": 1.2,
+            "tool": "everstone",
+            "expanded": false,
+            "checked": false,
+            "parents": []
+          },
+          {
+            "id": "p_dual_egg",
+            "role": "dual_egg",
+            "isGoal": false,
+            "isDual": true,
+            "gtlD": 6,
+            "gtlEggM": 2,
+            "gtlEggF": 1.5,
+            "altD": 6,
+            "altEggM": 2.3,
+            "altEggF": 1.5,
+            "tool": "brace",
+            "expanded": false,
+            "checked": false,
+            "parents": []
+          }
+        ]
+      }
+    ]
+  }
+}
